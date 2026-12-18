@@ -5,10 +5,12 @@ from app.config import get_settings
 from app.routers.documents import router as documents_router
 from app.routers.eligibility import router as eligibility_router
 from app.routers.intake import router as intake_router
+from app.routers.pack import router as pack_router
 from app.routers.programs import get_program_registry
 from app.routers.programs import router as programs_router
 from app.routers.scam import router as scam_router
 from app.schemas.programs import HealthResponse
+from app.services.eval_reporter import read_eval_last_pass_rate
 
 app = FastAPI(title="Iranlowo — Kwara Civic AI Assistant", version="0.1.0")
 
@@ -25,6 +27,7 @@ app.include_router(eligibility_router)
 app.include_router(scam_router)
 app.include_router(intake_router)
 app.include_router(documents_router)
+app.include_router(pack_router)
 
 
 @app.get("/api/health", response_model=HealthResponse, tags=["health"])
@@ -36,4 +39,5 @@ def health_check() -> HealthResponse:
         status="ok",
         programs_loaded=len(registry.programs),
         demo_safe_mode=settings.demo_safe_mode,
+        eval_last_pass_rate=read_eval_last_pass_rate(settings.eval_summary_path),
     )

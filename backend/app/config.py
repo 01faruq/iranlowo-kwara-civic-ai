@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     programs_data_path: Path = REPO_ROOT / "data" / "kwara_programs.json"
     scam_rules_data_path: Path = REPO_ROOT / "data" / "scam_rules.json"
     demo_fixtures_path: Path = REPO_ROOT / "data" / "demo_fixtures" / "demo_payloads.json"
+    eval_summary_path: Path = REPO_ROOT / "data" / "eval_summary.json"
     session_db_path: Path = REPO_ROOT / "backend" / "ephemeral_sessions.sqlite3"
     gemini_model: str = "gemini-2.5-flash"
     gemini_timeout_seconds: float = 10.0

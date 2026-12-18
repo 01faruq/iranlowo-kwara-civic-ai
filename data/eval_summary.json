@@ -1,0 +1,11 @@
+{
+  "passed": 25,
+  "total": 25,
+  "pass_rate": "25/25",
+  "buckets": {
+    "documents": "5/5",
+    "eligibility": "8/8",
+    "multilingual": "4/4",
+    "scam_shield": "8/8"
+  }
+}

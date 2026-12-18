@@ -5,7 +5,6 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from google.genai import types
 
 from app.config import REPO_ROOT, get_settings
 from app.engines.pack_builder import (

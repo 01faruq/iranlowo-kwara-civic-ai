@@ -17,10 +17,15 @@ from app.engines.eligibility import (
     _is_out_of_scope_query,
     _resolve_kwara_residency,
 )
+from app.engines.pack_builder import (
+    build_grounded_fallback_summary,
+    verify_summary_grounding,
+)
 from app.schemas.documents import DocumentType, GeminiDocumentExtraction
 from app.schemas.eligibility import CitizenProfile
 from app.schemas.intake import GeminiIntakeExtraction, ProfileSlotUpdate
-from app.schemas.programs import ProgramRegistry
+from app.schemas.pack import GeminiFormalSummary
+from app.schemas.programs import Program, ProgramRegistry
 from app.schemas.scam import LanguageCode
 from app.services.session_store import sanitize_profile_dict
 
@@ -40,6 +45,14 @@ DOCUMENT_EXTRACTION_INSTRUCTION = (
     "Extract ONLY fields visibly printed on the uploaded document image: doc_type, holder_name, "
     "date_visible, id_present, and confidence (0.0 to 1.0). Never invent names, dates, or ID "
     "numbers, and never decide eligibility or verification status."
+)
+
+PACK_SUMMARY_INSTRUCTION = (
+    "You are Iranlowo's oral-to-formal English writer for Kwara State civic applications. "
+    "Rewrite or translate the citizen's Yorùbá, Nigerian Pidgin, or English oral_story into a "
+    "clear, concise 2-4 sentence formal English application summary. Use ONLY facts explicitly "
+    "stated in oral_story. NEVER invent revenue figures, sales, profit, staff counts, employee "
+    "numbers, ages, dates, URLs, or credentials not stated by the citizen."
 )
 
 FOLLOWUP_TEMPLATES: dict[str, dict[str, Any]] = {
@@ -199,6 +212,15 @@ class DocumentExtractionResult:
 
     extraction: GeminiDocumentExtraction
     demo_fallback_used: bool = False
+
+
+@dataclass(frozen=True)
+class PackSummaryResult:
+    """Internal result returned by Gemini oral-to-formal English summary drafting."""
+
+    formal_english_summary: str
+    demo_fallback_used: bool = False
+    guardrail_triggered: bool = False
 
 
 @lru_cache(maxsize=4)
@@ -749,3 +771,89 @@ class GeminiIntakeService:
                 type(exc).__name__,
             )
             return self._build_document_demo_fallback(filename=filename, program_id=program_id)
+
+    async def generate_formal_summary(
+        self,
+        *,
+        oral_story: str,
+        program: Program,
+        language: LanguageCode,
+    ) -> PackSummaryResult:
+        """Draft a grounded formal English summary via Gemini 2.5 Flash or fallback."""
+        if self.demo_safe_mode or (not self.api_key.strip() and self._client is None):
+            return PackSummaryResult(
+                formal_english_summary=build_grounded_fallback_summary(
+                    oral_story, program, language
+                ),
+                demo_fallback_used=True,
+            )
+
+        prompt = (
+            f"Target Kwara program: {program.short_name} (status: {program.status}).\n"
+            f"Citizen source language: {language}.\n"
+            f"Citizen oral_story: {oral_story}\n"
+            "Produce formal_english_summary using ONLY facts stated in oral_story."
+        )
+        config = types.GenerateContentConfig(
+            temperature=0.0,
+            response_mime_type="application/json",
+            response_schema=GeminiFormalSummary,
+            system_instruction=PACK_SUMMARY_INSTRUCTION,
+            http_options=types.HttpOptions(timeout=int(self.timeout_seconds * 1000)),
+        )
+
+        try:
+            client = self._get_client()
+            response = await asyncio.wait_for(
+                asyncio.to_thread(
+                    client.models.generate_content,
+                    model=self.model,
+                    contents=[prompt],
+                    config=config,
+                ),
+                timeout=self.timeout_seconds,
+            )
+            parsed = getattr(response, "parsed", None)
+            if isinstance(parsed, GeminiFormalSummary):
+                candidate = parsed.formal_english_summary.strip()
+            elif parsed is not None:
+                validated = GeminiFormalSummary.model_validate(parsed)
+                candidate = validated.formal_english_summary.strip()
+            else:
+                raw_text = getattr(response, "text", "") or ""
+                candidate = GeminiFormalSummary.model_validate_json(
+                    raw_text
+                ).formal_english_summary.strip()
+
+            violations = verify_summary_grounding(oral_story, candidate, program)
+            if violations:
+                logger.warning(
+                    "Pack summary grounding guardrail triggered (program=%s, violations=%s)",
+                    program.id,
+                    "; ".join(violations),
+                )
+                return PackSummaryResult(
+                    formal_english_summary=build_grounded_fallback_summary(
+                        oral_story, program, language
+                    ),
+                    demo_fallback_used=False,
+                    guardrail_triggered=True,
+                )
+
+            return PackSummaryResult(
+                formal_english_summary=candidate,
+                demo_fallback_used=False,
+                guardrail_triggered=False,
+            )
+        except Exception as exc:
+            logger.warning(
+                "Gemini pack summary fallback triggered (program=%s, error_type=%s)",
+                program.id,
+                type(exc).__name__,
+            )
+            return PackSummaryResult(
+                formal_english_summary=build_grounded_fallback_summary(
+                    oral_story, program, language
+                ),
+                demo_fallback_used=True,
+            )
