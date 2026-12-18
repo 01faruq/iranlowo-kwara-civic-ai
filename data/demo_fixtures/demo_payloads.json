@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0.0",
+  "pii_certification": "100% SYNTHETIC DEMO DATA — ZERO REAL CITIZEN PII, NIN, BVN, OR PHONE NUMBERS",
+  "personas": {
+    "mama_bilikis": {
+      "display_label": "Demo: Mama Bilikis (Oja Oba Trader — Yorùbá)",
+      "session_id": "demo_mama_bilikis_001",
+      "language": "yo",
+      "turn_1_input": {
+        "text": "Mo ń ta ata àti oúnjẹ ní ṣọ́ọ̀bù mi ní Ọjà Ọba ní Ilorin West fún ọdún márùn-ún báyìí. Mo ní NIN àti àkáǹtì báǹkì, ṣùgbọ́n mi ò ní CAC. Mo fẹ́ mọ̀ bóyá ìjọba Kwara ní ìrànlọ́wọ́ fún oníṣòwò bíi tèmi.",
+        "english_translation": "I have sold pepper and foodstuffs in my physical shop at Oja Oba, Ilorin West for 5 years. I have NIN and a bank account, but no CAC. I want to know if Kwara government has support for traders like me."
+      },
+      "turn_1_expected_response": {
+        "session_id": "demo_mama_bilikis_001",
+        "transcript": "Mo ń ta ata àti oúnjẹ ní ṣọ́ọ̀bù mi ní Ọjà Ọba ní Ilorin West fún ọdún márùn-ún báyìí. Mo ní NIN àti àkáǹtì báǹkì, ṣùgbọ́n mi ò ní CAC.",
+        "extracted_profile": {
+          "full_name_synthetic": "Bilikis Adetutu (Synthetic)",
+          "citizen_type": "trader",
+          "is_kwara_resident": true,
+          "is_kwara_indigene": true,
+          "location_lga": "Ilorin West",
+          "has_physical_shop": true,
+          "years_operating": 5,
+          "staff_count": 2,
+          "has_nin": true,
+          "has_bank_account": true,
+          "has_cac": false,
+          "has_kwasrra_id": null,
+          "has_business_plan": false,
+          "prior_ng_cares_beneficiary": false
+        },
+        "status": "NEEDS_MORE_INFO",
+        "next_question_localized": "Ẹ ṣé gan-an Mama! Ìbéèrè kan ṣoṣo kù: Ṣé ẹ ti ní káàdì ìforúkọsílẹ̀ olùgbé Ìpínlẹ̀ Kwara (KWASRRA ID)?",
+        "next_question_english": "Thank you, Mama! Just one question left: Do you already have your Kwara State Resident Registration (KWASRRA) ID?",
+        "quick_replies": [
+          "Rárá, mi ò tíì ní (No, not yet)",
+          "Bẹ́ẹ̀ ni, mo ní (Yes, I have it)",
+          "Mi ò mọ̀ (Not sure)"
+        ],
+        "audio_url": "/audio/mama_q_kwasrra_yo.mp3",
+        "matches": []
+      },
+      "turn_2_input": {
+        "text": "Rárá, mi ò tíì ní KWASRRA ID."
+      },
+      "final_profile": {
+        "full_name_synthetic": "Bilikis Adetutu (Synthetic)",
+        "citizen_type": "trader",
+        "is_kwara_resident": true,
+        "is_kwara_indigene": true,
+        "location_lga": "Ilorin West",
+        "has_physical_shop": true,
+        "years_operating": 5,
+        "staff_count": 2,
+        "has_nin": true,
+        "has_bank_account": true,
+        "has_cac": false,
+        "has_kwasrra_id": false,
+        "has_business_plan": false,
+        "prior_ng_cares_beneficiary": false
+      },
+      "scam_message_sample": "URGENT KWARA NG-CARES ₦50,000 TRADER CASH TODAY! Congratulations you are selected. Pay ₦2,500 form fee to Agent Opay 8000000000 and register at http://kwara-grant-pay.site — share to 15 WhatsApp groups to unlock alert before midnight!",
+      "readiness_pack_fallback": {
+        "program_id": "kwara_ng_cares_2",
+        "formal_english_summary": "I am a nano-scale foodstuff and pepper retailer operating from a physical stall at Oja Oba Market, Ilorin West LGA, Kwara State, for the past 5 years with 2 staff members. I hold a valid NIN and a personal bank account. I am seeking operational support under Kwara State's MSME and trader support programmes to stabilize stock purchases and cover shop rent and utility costs.",
+        "checklist": [
+          {
+            "item": "Valid NIN & Personal Bank Account",
+            "status": "READY",
+            "action_step": "Keep your NIN slip and bank account details ready (never share your ATM PIN or OTP)."
+          },
+          {
+            "item": "Physical Shop (5 Years Operating)",
+            "status": "READY",
+            "action_step": "Meets Kwara NG-CARES 3+ year informal physical-premises rule."
+          },
+          {
+            "item": "KWASRRA Resident ID (Recommended Prerequisite)",
+            "status": "ACTION_NEEDED",
+            "action_step": "Pre-register free at https://www.kwasrra.ng, then visit Harmony Hub (Fate Road) or Ilorin West LGA center for biometrics."
+          },
+          {
+            "item": "Shop Photo + Rent Receipt / Utility Bill",
+            "status": "ACTION_NEEDED",
+            "action_step": "Take a bright, clear photo of your Oja Oba stall and keep your recent rent receipt or electricity bill ready for when Kwara announces NG-CARES 2.0 opening."
+          }
+        ],
+        "official_urls": [
+          "https://kwassip.kwarastate.gov.ng",
+          "https://www.kwaracaresformsme.com",
+          "https://www.kwasrra.ng"
+        ],
+        "whatsapp_share_text": "IRANLOWO READINESS PACK (KWARA STATE)\nProgram: Kwara NG-CARES 2.0 & KWASSIP Petty Trader Money\nFee: ₦0 (100% FREE — ignore paid links)\n\nBUSINESS SUMMARY (ENGLISH):\nI am a nano-scale foodstuff and pepper retailer operating from a physical stall at Oja Oba Market, Ilorin West LGA, Kwara State, for 5 years.\n\nREADY:\n- NIN & Bank Account\n- Physical shop (5 years)\n\nNEXT STEPS:\n1. Get free KWASRRA ID: https://www.kwasrra.ng (Harmony Hub, Fate Rd / Ilorin West LGA)\n2. Prepare clear shop photo + rent/electricity receipt\n3. Watch official updates only: https://kwassip.kwarastate.gov.ng & https://www.kwaracaresformsme.com"
+      }
+    },
+    "ibrahim_student": {
+      "display_label": "Demo: Ibrahim (Kwara Bursary Student — Closed Cycle & Name Mismatch)",
+      "session_id": "demo_ibrahim_002",
+      "language": "en",
+      "turn_1_input": {
+        "text": "I am a 300-level Kwara State indigene student at a federal university in Ilorin. I have my NIN and admission letter, but I don't have KWASRRA ID yet. Can I apply for the Kwara State Bursary today?"
+      },
+      "final_profile": {
+        "full_name_synthetic": "Ibrahim Adewale Musa (Synthetic)",
+        "citizen_type": "student",
+        "is_kwara_resident": true,
+        "is_kwara_indigene": true,
+        "location_lga": "Ilorin South",
+        "has_physical_shop": false,
+        "years_operating": 0,
+        "has_nin": true,
+        "has_bank_account": true,
+        "has_cac": false,
+        "has_kwasrra_id": false,
+        "is_tertiary_student": true,
+        "is_government_owned_institution": true
+      },
+      "synthetic_documents_mismatch_demo": {
+        "program_id": "kwara_bursary_2026",
+        "simulated_extractions": [
+          {
+            "filename": "synthetic_admission_letter.png",
+            "doc_type": "admission_letter",
+            "holder_name": "Ibrahim Adewale Musa",
+            "quality_check": {
+              "passed": true,
+              "laplacian_variance": 245.8,
+              "mean_brightness": 198.2,
+              "issue": null
+            },
+            "confidence": 0.96
+          },
+          {
+            "filename": "synthetic_student_id.png",
+            "doc_type": "student_id_card",
+            "holder_name": "Musa Ibrahim Balogun",
+            "quality_check": {
+              "passed": true,
+              "laplacian_variance": 212.4,
+              "mean_brightness": 184.5,
+              "issue": null
+            },
+            "confidence": 0.94
+          }
+        ],
+        "expected_verification_result": {
+          "overall_status": "NEEDS_FIXES",
+          "name_consistency_issues": [
+            "Name mismatch detected between admission_letter ('Ibrahim Adewale Musa') and student_id_card ('Musa Ibrahim Balogun'). Ensure exact surname and middle-name alignment before portal submission."
+          ],
+          "missing_required_docs": [
+            "KWASRRA Identification Number (11-digit SSID) and certificate (mandatory for portal login)",
+            "Valid National Identification Number (NIN) slip",
+            "Clear passport photograph",
+            "Local Government Citizenship Certificate",
+            "Evidence of NAKSS / NAKLAS student dues payment"
+          ],
+          "localized_guidance": "Note: The 2025/2026 Kwara State Bursary CLOSED on 16 November 2026. Fix the surname mismatch between your Admission Letter and Student ID now, register for your free KWASRRA SSID at kwasrra.ng, and gather the 5 missing documents ahead of the next official cycle."
+        }
+      },
+      "scam_message_sample": "Official Kwara Bursary still open today! Click https://bit.ly/kwara-bursary-fast before midnight to claim ₦100,000."
+    }
+  }
+}

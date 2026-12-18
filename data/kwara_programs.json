@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.0.0",
+  "last_registry_audit": "2026-12-13",
+  "state": "Kwara State, Nigeria",
+  "disclaimer": "All official Kwara State applications are FREE (0 NGN). Verify open registration dates only on listed official portals.",
+  "programs": [
+    {
+      "id": "kwassip_owo_isowo",
+      "name": "KWASSIP Petty Trader Money (Owo Isowo) & Vulnerable Support",
+      "short_name": "KWASSIP Petty Trader Money (Owo Isowo)",
+      "agency": "Kwara State Social Investment Programme (KWASSIP)",
+      "category": "trader_support",
+      "status": "PERIODIC_CYCLES",
+      "status_note": "Runs in periodic state-announced batches for market women, petty traders, widows, and elderly citizens (Owo Arugbo). Monitor official KWASSIP announcements; never pay any agent.",
+      "application_deadline": null,
+      "fee_ngn": 0,
+      "official_urls": [
+        "https://kwassip.kwarastate.gov.ng",
+        "https://kwarastate.gov.ng"
+      ],
+      "official_office": "KWASSIP Office, Beside Fresh Hotel, Fate Road, Ilorin, Kwara State",
+      "official_email": "kwassip@kwarastate.gov.ng",
+      "last_verified": "2026-12-13",
+      "rules": {
+        "allowed_citizen_types": ["trader", "petty_trader", "widow", "elderly", "artisan"],
+        "requires_kwara_residency": true,
+        "requires_kwara_indigene": false,
+        "requires_physical_location": false,
+        "min_years_informal": 0,
+        "min_years_formal_cac": 0,
+        "requires_cac": false,
+        "requires_nin": true,
+        "requires_bank_account": true,
+        "requires_kwasrra_id": false,
+        "recommended_kwasrra_id": true,
+        "requires_business_plan": false,
+        "requires_tertiary_enrollment": false
+      },
+      "required_documents": [
+        "Valid National Identification Number (NIN)",
+        "Personal active bank account details (own name)",
+        "Kwara State Resident Registration (KWASRRA ID — strongly recommended)"
+      ],
+      "localized_summary": {
+        "en": "Interest-free micro-support for Kwara petty traders, market women, widows, and elders announced in periodic KWASSIP cycles. Zero form fee.",
+        "yo": "Ìrànlọ́wọ́ owó kékeré láti ọ̀dọ̀ KWASSIP fún àwọn oníṣòwò ọjà, opó, àti àgbàlagbà ní Ìpínlẹ̀ Kwara. Ọ̀fẹ́ ni ìforúkọsílẹ̀ (₦0).",
+        "pcm": "Kwara State KWASSIP small-money support for market women, petty traders, widows, and elders. Registration na 100% free (₦0)."
+      }
+    },
+    {
+      "id": "kwassip_kwapreneur",
+      "name": "KWASSIP Kwapreneur & Artisan / Bakers Empowerment Grant",
+      "short_name": "KWASSIP Kwapreneur & Artisan Grant",
+      "agency": "Kwara State Social Investment Programme (KWASSIP)",
+      "category": "youth_artisan_grant",
+      "status": "PERIODIC_CYCLES",
+      "status_note": "Opens in timed state windows (typically 30 days) announced directly on kwassip.kwarastate.gov.ng. Requires a clear written business summary or plan.",
+      "application_deadline": null,
+      "fee_ngn": 0,
+      "official_urls": [
+        "https://kwassip.kwarastate.gov.ng"
+      ],
+      "official_office": "KWASSIP Office, Beside Fresh Hotel, Fate Road, Ilorin, Kwara State",
+      "official_email": "kwassip@kwarastate.gov.ng",
+      "last_verified": "2026-12-13",
+      "rules": {
+        "allowed_citizen_types": ["artisan", "baker", "youth_entrepreneur", "msme_owner", "trader"],
+        "requires_kwara_residency": true,
+        "requires_kwara_indigene": false,
+        "requires_physical_location": false,
+        "min_years_informal": 0,
+        "min_years_formal_cac": 0,
+        "requires_cac": false,
+        "requires_nin": true,
+        "requires_bank_account": true,
+        "requires_kwasrra_id": false,
+        "recommended_kwasrra_id": true,
+        "requires_business_plan": true,
+        "requires_tertiary_enrollment": false
+      },
+      "required_documents": [
+        "Valid National Identification Number (NIN)",
+        "Short written business plan or trade summary",
+        "Personal active bank account details",
+        "KWASRRA ID (recommended)"
+      ],
+      "localized_summary": {
+        "en": "Startup and expansion grants for Kwara youths, artisans, and bakers. Requires a concise written business summary — Iranlowo can draft this from your voice.",
+        "yo": "Ìrànlọ́wọ́ owó ìdàgbàsókè iṣẹ́ fún àwọn ọ̀dọ́, oníṣẹ́-ọwọ́, àti aṣẹ̀dá oúnjẹ ní Kwara. Ó nílò àlàyé kúkúrú nípa iṣẹ́ rẹ — Ìrànlọ́wọ́ lè kọ ọ́ sílẹ̀ látinú ohùn rẹ.",
+        "pcm": "Grant for Kwara youths, artisans, and bakers to grow their handwork. E need short written business summary — Iranlowo fit help you write am from your voice."
+      }
+    },
+    {
+      "id": "kwara_ng_cares_2",
+      "name": "Kwara NG-CARES MSME Operational Grant (NG-CARES 2.0)",
+      "short_name": "Kwara NG-CARES 2.0 MSME Grant",
+      "agency": "Kwara State CARES Coordinating Unit / Federal Government & World Bank",
+      "category": "msme_grant",
+      "status": "PREPARING_OPENING",
+      "status_note": "Kwara State was formally cleared among 26 states for NG-CARES 2.0 in December 2026. Wait for official Kwara State portal opening; there is NO national online portal and previous Phase 1 beneficiaries are excluded.",
+      "application_deadline": null,
+      "fee_ngn": 0,
+      "official_urls": [
+        "https://www.kwaracaresformsme.com",
+        "https://kwarastate.gov.ng"
+      ],
+      "official_office": "Kwara State CARES Coordinating Unit, Ilorin, Kwara State",
+      "official_email": "info@kwaracaresformsme.com",
+      "last_verified": "2026-12-13",
+      "rules": {
+        "allowed_citizen_types": ["trader", "artisan", "msme_owner", "farmer"],
+        "requires_kwara_residency": true,
+        "requires_kwara_indigene": false,
+        "requires_physical_location": true,
+        "min_years_informal": 3,
+        "min_years_formal_cac": 2,
+        "requires_cac": false,
+        "requires_nin": true,
+        "requires_bank_account": true,
+        "requires_kwasrra_id": false,
+        "recommended_kwasrra_id": true,
+        "requires_business_plan": false,
+        "requires_tertiary_enrollment": false,
+        "excludes_online_only": true,
+        "excludes_prior_ng_cares_beneficiary": true
+      },
+      "required_documents": [
+        "Valid NIN / BVN of business owner",
+        "Clear photo of physical shop or business premises",
+        "Shop rent receipt (if applicable)",
+        "Recent utility / electricity bill (if applicable)",
+        "Business registration (SMEDAN or Kwara State body for informal 3+ yrs; CAC for formal 2+ yrs)"
+      ],
+      "localized_summary": {
+        "en": "World Bank-backed operational grant for Kwara Nano (1-2 staff), Micro (3-9), and Small (10-50) businesses with physical shops. Online-only businesses are strictly excluded. Kwara is cleared for Phase 2.0 — prepare documents now and ignore paid links.",
+        "yo": "Ìrànlọ́wọ́ NG-CARES 2.0 fún àwọn oníṣòwò Kwara tí wọ́n ní ṣọ́ọ̀bù gidi (kò sí fún títà lórí ẹ̀rọ ayélujára nìkan). Ọdún mẹ́ta fún àìforúkọsílẹ̀ CAC, ọdún méjì pẹ̀lú CAC. Ẹ mú ìwé yín sílẹ̀ kí ẹ sì dúró de ìkéde ìjọba Kwara.",
+        "pcm": "World Bank and Kwara NG-CARES 2.0 support for real physical shops (strictly no online-only business). 3+ years if no CAC, or 2+ years with CAC. Kwara don qualify — ready your papers now and no pay anybody."
+      }
+    },
+    {
+      "id": "kwara_bursary_2026",
+      "name": "Kwara State Government Tertiary Bursary Award",
+      "short_name": "Kwara State Bursary Award",
+      "agency": "Kwara State Scholarship Board (KWSSB)",
+      "category": "education_bursary",
+      "status": "CLOSED",
+      "status_note": "The 2025/2026 Kwara State Bursary window ran from 2 November 2026 and CLOSED on 16 November 2026. Do NOT click links or pay anyone claiming it is open today. Prepare your KWASRRA SSID, NIN, and documents for the next official cycle.",
+      "application_deadline": "2026-11-16",
+      "fee_ngn": 0,
+      "official_urls": [
+        "https://scholarship.kwarastate.gov.ng",
+        "https://scholarship.kwarastate.gov.ng/portal/"
+      ],
+      "official_office": "Kwara State Scholarship Board, Ilorin, Kwara State",
+      "official_email": null,
+      "last_verified": "2026-12-13",
+      "rules": {
+        "allowed_citizen_types": ["student"],
+        "requires_kwara_residency": false,
+        "requires_kwara_indigene": true,
+        "requires_physical_location": false,
+        "min_years_informal": 0,
+        "min_years_formal_cac": 0,
+        "requires_cac": false,
+        "requires_nin": true,
+        "requires_bank_account": true,
+        "requires_kwasrra_id": true,
+        "recommended_kwasrra_id": true,
+        "requires_business_plan": false,
+        "requires_tertiary_enrollment": true,
+        "requires_government_owned_institution": true
+      },
+      "required_documents": [
+        "KWASRRA Identification Number (11-digit SSID) and certificate (mandatory for portal login)",
+        "Valid National Identification Number (NIN) slip",
+        "Clear passport photograph",
+        "Local Government Citizenship Certificate",
+        "Tertiary Institution Admission Letter",
+        "Valid Institutional Student ID Card",
+        "Evidence of NAKSS / NAKLAS student dues payment"
+      ],
+      "localized_summary": {
+        "en": "Annual bursary for Kwara State indigene students in federal or state government-owned tertiary institutions. 2026 cycle CLOSED on 16 November 2026 — prepare your KWASRRA SSID, NIN, and matching documents ahead of the next cycle.",
+        "yo": "Owó ìrànlọ́wọ́ akẹ́kọ̀ọ́ fún ọmọ bíbí Kwara ní ilé-ẹ̀kọ́ gíga ìjọba. Ìforúkọsílẹ̀ ọdún 2026 ti TÌ ní ọjọ́ kẹrìndínlógún oṣù kọkànlá (Nov 16, 2026). Ẹ má sanwó fún ẹnikẹ́ni; ẹ mú KWASRRA ID àti ìwé yín sílẹ̀ fún ìgbà míràn.",
+        "pcm": "Bursary for Kwara indigene students for federal or state tertiary schools. 2026 portal don CLOSE since November 16, 2026. No believe any fake link — arrange your KWASRRA SSID and papers for next round."
+      }
+    },
+    {
+      "id": "kwasrra_resident_id",
+      "name": "KWASRRA Kwara State Resident Registration (Prerequisite SSID)",
+      "short_name": "KWASRRA Resident ID (SSID)",
+      "agency": "Kwara State Residents Registration Agency (KWASRRA)",
+      "category": "civic_id_prerequisite",
+      "status": "OPEN",
+      "status_note": "Open year-round and free. Required to log in to the Kwara Bursary portal and strongly recommended for all Kwara State social and business interventions. Pre-register online, then complete biometrics at your nearest LGA center.",
+      "application_deadline": null,
+      "fee_ngn": 0,
+      "official_urls": [
+        "https://www.kwasrra.ng",
+        "https://kwasrra.ng"
+      ],
+      "official_office": "Harmony Hub, Fate Road, Ilorin, Kwara State (plus registration centers across all 16 LGAs)",
+      "official_email": "info@kwasrra.ng",
+      "last_verified": "2026-12-13",
+      "rules": {
+        "allowed_citizen_types": [
+          "trader",
+          "petty_trader",
+          "artisan",
+          "baker",
+          "msme_owner",
+          "farmer",
+          "student",
+          "widow",
+          "elderly",
+          "youth_entrepreneur",
+          "resident"
+        ],
+        "requires_kwara_residency": true,
+        "requires_kwara_indigene": false,
+        "requires_physical_location": false,
+        "min_years_informal": 0,
+        "min_years_formal_cac": 0,
+        "requires_cac": false,
+        "requires_nin": true,
+        "requires_bank_account": false,
+        "requires_kwasrra_id": false,
+        "recommended_kwasrra_id": false,
+        "requires_business_plan": false,
+        "requires_tertiary_enrollment": false
+      },
+      "required_documents": [
+        "Valid National Identification Number (NIN)",
+        "Active phone number for online pre-registration slip",
+        "In-person visit to Harmony Hub (Fate Rd) or nearest Kwara LGA enrollment center for biometrics"
+      ],
+      "localized_summary": {
+        "en": "Official Kwara State Resident ID (11-digit SSID). Free and open year-round. Pre-register at kwasrra.ng, complete biometrics at Harmony Hub or your LGA center, and collect your Resident Card.",
+        "yo": "Káàdì ìforúkọsílẹ̀ olùgbé Ìpínlẹ̀ Kwara (KWASRRA SSID). Ọ̀fẹ́ ni, ó sì ṣí sílẹ̀ ní gbogbo ìgbà. Ẹ forúkọsílẹ̀ lórí kwasrra.ng, lẹ́yìn náà ẹ lọ sí Harmony Hub ní Fate Road tàbí LGA yín fún ìtẹ̀ka.",
+        "pcm": "Official Kwara Resident ID (KWASRRA SSID). E dey open anytime and na free. Pre-register for kwasrra.ng first, then go Harmony Hub (Fate Road) or your LGA center do biometrics."
+      }
+    }
+  ]
+}

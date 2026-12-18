@@ -1,0 +1,38 @@
+# Environment & secrets — NEVER commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python / uv
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+*.egg-info/
+dist/
+build/
+
+# Node / Vite frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Local runtime artifacts & ephemeral DBs
+*.db
+*.sqlite3
+*.log
+tmp/
+uploads/
+
+# OS / Editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

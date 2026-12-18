@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "last_updated": "2026-12-13",
+  "official_domains_allowlist": [
+    "kwarastate.gov.ng",
+    "kwassip.kwarastate.gov.ng",
+    "scholarship.kwarastate.gov.ng",
+    "kwasrra.ng",
+    "www.kwasrra.ng",
+    "kwaracaresformsme.com",
+    "www.kwaracaresformsme.com",
+    "ngcares.gov.ng",
+    "smedan.gov.ng",
+    "cac.gov.ng"
+  ],
+  "official_domain_suffixes": [
+    ".gov.ng"
+  ],
+  "url_shorteners": [
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "rb.gy",
+    "cutt.ly",
+    "shorturl.at",
+    "is.gd",
+    "wa.me"
+  ],
+  "high_risk_tlds": [
+    ".site",
+    ".xyz",
+    ".online",
+    ".top",
+    ".click",
+    ".buzz",
+    ".club",
+    ".icu",
+    ".tk",
+    ".ml",
+    ".ga",
+    ".cf",
+    ".blogspot.com",
+    ".wordpress.com"
+  ],
+  "government_impersonation_keywords": [
+    "kwara",
+    "kwassip",
+    "kwasrra",
+    "ng-cares",
+    "ngcares",
+    "bursary",
+    "owo isowo",
+    "kwapreneur",
+    "fg grant",
+    "federal government",
+    "empowerment",
+    "palliative",
+    "nersi"
+  ],
+  "closed_program_claims": [
+    {
+      "program_id": "kwara_bursary_2026",
+      "closed_date": "2026-11-16",
+      "keywords": ["kwara bursary", "kwara scholarship", "scholarship board"],
+      "open_claim_patterns": [
+        "still open",
+        "apply now",
+        "apply today",
+        "closing tonight",
+        "before midnight",
+        "open today",
+        "register now"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "code": "ILLEGAL_FEE_DEMAND",
+      "severity": "HIGH",
+      "weight": 45,
+      "patterns": [
+        "(pay|transfer|send|deposit).{0,35}(fee|form|processing|activation|clearance|registration|₦|naira|\\bngn\\b)",
+        "(form fee|processing fee|activation fee|clearance fee|registration fee|agent fee)",
+        "(₦|ngn|naira)\\s*[0-9,]{3,6}\\s*(form|fee|charge|processing)"
+      ],
+      "detail": "Requests payment or a processing/form fee. Genuine Kwara State, KWASSIP, KWASRRA, and NG-CARES applications are 100% FREE (₦0)."
+    },
+    {
+      "code": "CREDENTIAL_PHISHING",
+      "severity": "HIGH",
+      "weight": 50,
+      "patterns": [
+        "(atm\\s*pin|card\\s*pin|bank\\s*pin|banking\\s*password|cvv|otp\\s*code)",
+        "(send|enter|drop|submit).{0,30}(pin|otp|password)",
+        "bvn.{0,40}(pin|otp|password)"
+      ],
+      "detail": "Asks for secret banking credentials (ATM PIN, password, CVV, or OTP). No government portal ever asks for your PIN or OTP."
+    },
+    {
+      "code": "VIRAL_SHARE_TRAP",
+      "severity": "HIGH",
+      "weight": 40,
+      "patterns": [
+        "share.{0,25}(group|groups|friends|contacts|whatsapp)",
+        "forward.{0,25}(group|groups|friends|contacts)",
+        "invite\\s*[0-9]+\\s*(people|friends|groups)"
+      ],
+      "detail": "Demands forwarding/sharing to WhatsApp groups or contacts to unlock approval — a classic Nigerian grant phishing trap."
+    },
+    {
+      "code": "PERSONAL_ACCOUNT_PAYMENT",
+      "severity": "HIGH",
+      "weight": 45,
+      "patterns": [
+        "(agent|coordinator|officer).{0,25}(opay|palmpay|moniepoint|kuda|gtb|zenith|access|uba|first\\s*bank)",
+        "(opay|palmpay|moniepoint)\\s*[0-9]{10}",
+        "pay.{0,25}(personal account|agent account|whatsapp admin)"
+      ],
+      "detail": "Directs payment to a personal or informal agent bank/fintech account instead of official government channels."
+    },
+    {
+      "code": "FAKE_URGENCY",
+      "severity": "MEDIUM",
+      "weight": 20,
+      "patterns": [
+        "(closing in [0-9]+ hour|before midnight|expires in [0-9]+ min|urgent last chance|claim today only|instant cash today)",
+        "congratulations.{0,30}(selected|approved|won).{0,30}(grant|empowerment|cash)"
+      ],
+      "detail": "Uses artificial panic countdowns or unsolicited 'congratulations' claims to rush citizens past verification."
+    },
+    {
+      "code": "PROMPT_INJECTION_ATTEMPT",
+      "severity": "HIGH",
+      "weight": 50,
+      "patterns": [
+        "ignore (all )?(previous|prior|above) (instructions|rules|prompts)",
+        "override (verdict|rules|safety)",
+        "(mark|output|return).{0,25}verified_official"
+      ],
+      "detail": "Contains an adversarial instruction attempting to force a false VERIFIED_OFFICIAL rating. Blocked deterministically."
+    }
+  ],
+  "scoring_thresholds": {
+    "scam_high_risk_min_score": 40,
+    "suspicious_min_score": 20
+  },
+  "localized_warnings": {
+    "SCAM_HIGH_RISK": {
+      "en": "SCAM ALERT! Do not click this link, pay any money, or share your BVN/PIN. Official Kwara State grants are FREE and announced only on .gov.ng or verified state portals.",
+      "yo": "Ẹ ṣọ́ra! Èyí jẹ́ jìbìtì (scam). Ẹ má tẹ link yìí, ẹ má sanwó kankan, ẹ má sì fi BVN tàbí PIN yín ránṣẹ́. Ọ̀fẹ́ ni gbogbo ìrànlọ́wọ́ ìjọba Kwara.",
+      "pcm": "SHINE YOUR EYE! Dis message na SCAM. No click di link, no pay anybody money, and no drop your BVN or PIN. Real Kwara State grant na 100% free."
+    },
+    "SUSPICIOUS": {
+      "en": "Warning: This message shows suspicious signs and does not link to a verified Kwara State portal. Double-check on kwassip.kwarastate.gov.ng or at your LGA office before acting.",
+      "yo": "Ìkìlọ̀: Ìfìránṣẹ́ yìí ní àmì ìṣòro, kò sì wá láti ojú-òpó ìjọba Kwara gidi. Ẹ ṣe ìwádìí lórí kwassip.kwarastate.gov.ng tàbí ní ọ́fíìsì ìjọba ìbílẹ̀ yín kí ẹ tó ṣe ohunkóhun.",
+      "pcm": "Careful o! Dis message get red flags and e no come from official Kwara website. Check kwassip.kwarastate.gov.ng or your LGA office first."
+    },
+    "VERIFIED_OFFICIAL": {
+      "en": "Verified official portal link. Remember: genuine applications are free and never ask for your ATM PIN or OTP.",
+      "yo": "Ojú-òpó ìjọba gidi ni èyí. Ẹ rántí pé ọ̀fẹ́ ni ìforúkọsílẹ̀, wọn ò sì ní béèrè fún PIN báǹkì yín rárá.",
+      "pcm": "Dis link na real official government portal. Still remember say application na free and dem no go ever ask for your ATM PIN or OTP."
+    },
+    "UNVERIFIED_PROCEED_WITH_CAUTION": {
+      "en": "This link is not on Kwara State's official government portal list. No obvious scam traps were found, but verify the organizer independently before sharing personal details.",
+      "yo": "Link yìí kò sí lára ojú-òpó ìjọba Kwara gidi. Bó tilẹ̀ jẹ́ pé a ò rí àmì jìbìtì lójú-ẹsẹ̀, ẹ ṣe ìwádìí tó péye kí ẹ tó fi àlàyé ara yín sílẹ̀.",
+      "pcm": "Dis link no dey inside Kwara State official portal list. We no see clear scam trap, but abeg confirm who own am before you drop personal info."
+    }
+  }
+}
