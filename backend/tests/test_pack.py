@@ -470,3 +470,45 @@ def test_health_eval_last_pass_rate_reads_summary_and_handles_missing(
     res_corrupt = client.get("/api/health")
     assert res_corrupt.status_code == 200
     assert res_corrupt.json()["eval_last_pass_rate"] is None
+
+
+def test_pack_generate_syncs_funding_goal_and_verified_shop_photo(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DEMO_SAFE_MODE", "true")
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    get_settings.cache_clear()
+    pack_router_module.get_gemini_service.cache_clear()
+
+    client = TestClient(app)
+    res = client.post(
+        "/api/pack/generate",
+        json={
+            "session_id": "sess_goal_and_photo",
+            "program_id": "kwara_ng_cares_2",
+            "oral_story": (
+                "Mo ń ta ata àti oúnjẹ ní ṣọ́ọ̀bù mi ní Ọjà Ọba ní Ilorin West "
+                "fún ọdún mẹ́rin. Mo ní NIN àti BVN, ṣùgbọ́n mi ò tíì ṣe CAC tàbí KWASRRA."
+            ),
+            "language": "yo",
+            "funding_goal": (
+                "Màá fi ra àpò ata, epo pupa, àti ẹ̀gúsí sí i ní ṣọ́ọ̀bù mi, "
+                "kí n sì tún lè gba ọmọ iṣẹ́ kan sí i."
+            ),
+            "verified_doc_types": ["shop_photo"],
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    summary_lower = body["formal_english_summary"].lower()
+    assert "pepper" in summary_lower
+    assert "palm oil" in summary_lower
+    assert "egusi" in summary_lower
+    assert "assistant" in summary_lower
+
+    shop_items = [
+        item for item in body["checklist"] if "shop photo" in item["item"].lower()
+    ]
+    assert shop_items
+    assert shop_items[0]["status"] == "READY"
+    assert "in memory" in shop_items[0]["action_step"].lower()

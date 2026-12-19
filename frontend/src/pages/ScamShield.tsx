@@ -1,11 +1,14 @@
-import { ImagePlus, ShieldAlert, ShieldCheck, X } from 'lucide-react'
+import { Briefcase, FileCheck2, ImagePlus, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { checkScam } from '../api/client'
 import { ScamHero } from '../components/ScamHero'
 import { ScamVerdict } from '../components/ScamVerdict'
 import type { OrbState } from '../components/orb/presets'
+import { useCitizenSession } from '../context/CitizenSessionContext'
+import { AUDIO_MANIFEST, type AudioClipId } from '../design/audioManifest'
 import { ErrorNote, LoadingNote } from '../design/blocks'
+import { STAGE_JOURNEYS } from '../design/stageJourneys'
 import { Button } from '../design/ui'
 import { usePrefersReducedMotion } from '../design/usePrefersReducedMotion'
 import { useVoicePlayer } from '../hooks/useVoicePlayer'
@@ -14,6 +17,14 @@ import { SCAM_QUICK_SAMPLES } from '../i18n/strings'
 import type { LanguageCode, ScamCheckResponse } from '../types/api'
 
 export function ScamShield({ language }: { language: LanguageCode }) {
+  const {
+    recordScamResult,
+    setActiveTab,
+    stageDemo,
+    clearDemoCommand,
+    notifyDemoBeatDone,
+  } = useCitizenSession()
+
   const [messageText, setMessageText] = useState('')
   const [flyerImage, setFlyerImage] = useState<File | null>(null)
   const [result, setResult] = useState<ScamCheckResponse | null>(null)
@@ -40,11 +51,40 @@ export function ScamShield({ language }: { language: LanguageCode }) {
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
-  const runCheck = async (overrideText?: string, ignoreFlyer = false) => {
+  const playWarningForResult = (
+    data: ScamCheckResponse,
+    overrideClipId?: AudioClipId,
+    activeLanguage: LanguageCode = language,
+    onEnded?: () => void,
+  ) => {
+    const defaultYoScam = activeLanguage === 'yo' && data.verdict === 'SCAM_HIGH_RISK'
+    const resolvedClipId: AudioClipId | null =
+      overrideClipId ?? (defaultYoScam ? '05_scam_danger_yo' : null)
+    const clip = resolvedClipId ? AUDIO_MANIFEST[resolvedClipId] : null
+    void voice.play({
+      text: clip ? clip.text : data.localized_warning,
+      language: activeLanguage,
+      clipId: resolvedClipId,
+      englishGloss: data.english_gloss ?? clip?.englishGloss ?? null,
+      fallbackAudioUrl:
+        data.audio_url ?? (defaultYoScam ? '/audio/scam_alert_yo.mp3' : null),
+      onEnded,
+    })
+  }
+
+  const runCheck = async (
+    overrideText?: string,
+    ignoreFlyer = false,
+    autoSpeak = false,
+    overrideClipId?: AudioClipId,
+    activeLanguage: LanguageCode = language,
+    onSpeechDone?: () => void,
+  ) => {
     const textToAnalyze = overrideText ?? messageText
     const activeFlyer = ignoreFlyer ? null : flyerImage
     if (!textToAnalyze.trim() && !activeFlyer) {
       setError(copy.emptyError)
+      onSpeechDone?.()
       return
     }
     voice.stop()
@@ -54,10 +94,11 @@ export function ScamShield({ language }: { language: LanguageCode }) {
     try {
       const data = await checkScam({
         messageText: textToAnalyze,
-        language,
+        language: activeLanguage,
         flyerImage: activeFlyer,
       })
       setResult(data)
+      recordScamResult(data)
       setVerdictNonce((n) => n + 1)
       if (data.verdict === 'SCAM_HIGH_RISK') {
         if (!reducedMotion) {
@@ -67,17 +108,53 @@ export function ScamShield({ language }: { language: LanguageCode }) {
           }
         }
       }
+      if (autoSpeak) {
+        playWarningForResult(data, overrideClipId, activeLanguage, onSpeechDone)
+      } else {
+        onSpeechDone?.()
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : copy.fallbackError)
+      onSpeechDone?.()
     } finally {
       setLoadingStage(null)
     }
   }
 
+  // Execute any StageJourney command targeting Scam Shield (StrictMode-safe).
+  const handledCmdId = useRef<number | null>(null)
+  useEffect(() => {
+    const cmd = stageDemo.command
+    if (!cmd || cmd.id === handledCmdId.current) return
+    const journey = STAGE_JOURNEYS[cmd.personaId]
+    const beat = journey.beats[cmd.beatIndex]
+    if (!beat || beat.targetTab !== 'scam-shield' || beat.actionKind !== 'scam_check' || !beat.scamText) {
+      return
+    }
+    const scamText = beat.scamText
+    const timer = window.setTimeout(() => {
+      if (handledCmdId.current === cmd.id) return
+      handledCmdId.current = cmd.id
+      clearDemoCommand(cmd.id)
+      setMessageText(scamText)
+      clearFlyer()
+      void runCheck(
+        scamText,
+        true,
+        true,
+        beat.replyClipId,
+        journey.language,
+        () => notifyDemoBeatDone(cmd.id),
+      )
+    }, 0)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stageDemo.command])
+
   const loadSample = (sample: string) => {
     setMessageText(sample)
     clearFlyer()
-    void runCheck(sample, true)
+    void runCheck(sample, true, false)
   }
 
   const playWarning = () => {
@@ -86,13 +163,7 @@ export function ScamShield({ language }: { language: LanguageCode }) {
       voice.stop()
       return
     }
-    void voice.play({
-      text: result.localized_warning,
-      language,
-      fallbackAudioUrl:
-        result.audio_url ??
-        (language === 'yo' && result.verdict === 'SCAM_HIGH_RISK' ? '/audio/scam_alert_yo.mp3' : null),
-    })
+    playWarningForResult(result)
   }
 
   return (
@@ -204,14 +275,33 @@ export function ScamShield({ language }: { language: LanguageCode }) {
 
       <AnimatePresence mode="wait">
         {result && (
-          <ScamVerdict
-            key={`${verdictNonce}-${result.verdict}`}
-            result={result}
-            language={language}
-            isVoiceLoading={voice.isLoading}
-            isSpeaking={voice.isPlaying}
-            onPlay={playWarning}
-          />
+          <div key={`${verdictNonce}-${result.verdict}`} className="space-y-3">
+            <ScamVerdict
+              result={result}
+              language={language}
+              isVoiceLoading={voice.isLoading}
+              isSpeaking={voice.isPlaying}
+              onPlay={playWarning}
+            />
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab('doc-check')}
+                className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-full border border-brand/45 bg-surface/85 px-4 text-xs font-extrabold text-brand"
+              >
+                <FileCheck2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Next: Pre-check Docs</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('my-pack')}
+                className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-full bg-brand px-4 text-xs font-extrabold text-on-brand"
+              >
+                <Briefcase className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Open My Pack</span>
+              </button>
+            </div>
+          </div>
         )}
       </AnimatePresence>
     </section>

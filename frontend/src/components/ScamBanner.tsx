@@ -135,6 +135,12 @@ export function ScamBanner({
         {SCAM_HEADLINES[result.verdict][language]}
       </h2>
       <p className="mt-2 text-base font-semibold leading-relaxed">{result.localized_warning}</p>
+      {language !== 'en' && result.english_gloss && (
+        <p className="mt-2 rounded-2xl border border-current/20 bg-white/70 px-3 py-2 text-xs font-semibold leading-relaxed text-[#0F172A] sm:text-sm">
+          <strong className="mr-1.5 uppercase tracking-wide">EN:</strong>
+          {result.english_gloss}
+        </p>
+      )}
 
       {verifiedHosts.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2" aria-label={copy.verifiedSealTitle}>

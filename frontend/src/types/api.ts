@@ -102,6 +102,11 @@ export interface CitizenProfile {
   has_rent_or_utility_receipt: boolean | null
   requested_program_query: string | null
   as_of_date: string | null
+  business_type?: string | null
+  locality?: string | null
+  docs_owned?: string[]
+  missing_docs?: string[]
+  funding_goal?: string | null
 }
 
 export interface ProgramMatch {
@@ -121,6 +126,13 @@ export interface ProgramMatch {
 
 export type IntakeStatus = 'NEEDS_MORE_INFO' | 'COMPLETE'
 
+export type InteractionNotice =
+  | 'ok'
+  | 'greeting'
+  | 'out_of_context'
+  | 'unclear_audio'
+  | 'scam_redirect'
+
 export interface IntakeResponse {
   session_id: string
   transcript: string
@@ -136,6 +148,15 @@ export interface IntakeResponse {
   recommended_program_ids: string[]
   official_fallback_urls: string[]
   demo_fallback_used: boolean
+  english_gloss?: string | null
+  spoken_summary_localized?: string | null
+  spoken_summary_english?: string | null
+  audio_clip_id?: string | null
+  missing_slots?: string[]
+  interaction_notice?: InteractionNotice
+  next_missing_slot?: string | null
+  intake_step?: number
+  intake_total_steps?: number
 }
 
 export type ScamVerdict =
@@ -160,6 +181,7 @@ export interface ScamCheckResponse {
   localized_warning: string
   safe_alternative_urls: string[]
   audio_url: string | null
+  english_gloss?: string | null
 }
 
 export type QualityIssue =
@@ -217,6 +239,7 @@ export interface DocumentVerifyResponse {
   missing_required_docs: string[]
   localized_guidance: string
   demo_fallback_used: boolean
+  english_gloss?: string | null
 }
 
 export type ChecklistStatus = 'READY' | 'ACTION_NEEDED' | 'WAITLIST'
@@ -232,6 +255,8 @@ export interface PackGenerateRequest {
   program_id: string
   oral_story: string
   language: LanguageCode
+  funding_goal?: string | null
+  verified_doc_types?: string[]
 }
 
 export interface PackGenerateResponse {

@@ -221,3 +221,117 @@ def test_tts_rejects_blank_text() -> None:
     client = TestClient(app)
     resp = client.post("/api/tts/speak", json={"text": "   ", "language": "en"})
     assert resp.status_code == 422
+
+
+def test_tts_http_402_falls_back_gracefully_without_500(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    transport = RecordingTransport(
+        status_code=402,
+        content=b'{"error": "Payment Required"}',
+        headers={"content-type": "application/json"},
+    )
+    audio_dir = _setup_static_audio_dir(tmp_path)
+    yo_dir = audio_dir / "yoruba"
+    yo_dir.mkdir(parents=True, exist_ok=True)
+    clip_bytes = b"ID3_STATIC_WELCOME_YO"
+    (yo_dir / "01_welcome_yo.mp3").write_bytes(clip_bytes)
+
+    service = TTSService(
+        api_key="test-yarngpt-key",
+        voice_id="adaora",
+        timeout_seconds=4.5,
+        demo_safe_mode=False,
+        static_audio_dir=audio_dir,
+        transport=transport,
+    )
+    monkeypatch.setattr(tts_router, "get_tts_service", lambda: service)
+
+    client = TestClient(app)
+    # 1) Welcome clip falls back to static yoruba/01_welcome_yo.mp3
+    resp_yo = client.post(
+        "/api/tts/speak",
+        json={"text": "Ẹ káàsán mà! Ẹ káàbọ̀ sí Ìrànlọ́wọ́!", "language": "yo"},
+    )
+    assert resp_yo.status_code == 200
+    assert resp_yo.headers["x-tts-source"] == "static_backup"
+    assert resp_yo.content == clip_bytes
+
+    # 2) Uncached English text falls back cleanly to web_speech JSON
+    resp_en = client.post(
+        "/api/tts/speak",
+        json={"text": "Custom judge question.", "language": "en"},
+    )
+    assert resp_en.status_code == 200
+    assert resp_en.json() == {"fallback": "web_speech"}
+    assert resp_en.headers["x-tts-source"] == "web_speech_fallback"
+
+
+def test_tts_lru_cache_normalizes_whitespace_and_keys_by_voice(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    transport = RecordingTransport()
+    service = TTSService(
+        api_key="test-yarngpt-key",
+        voice_id="Adaora",
+        demo_safe_mode=False,
+        static_audio_dir=_setup_static_audio_dir(tmp_path),
+        max_cache_entries=2,
+        transport=transport,
+    )
+    monkeypatch.setattr(tts_router, "get_tts_service", lambda: service)
+
+    client = TestClient(app)
+    r1 = client.post("/api/tts/speak", json={"text": "Kwara grants are FREE.", "language": "en"})
+    r2 = client.post(
+        "/api/tts/speak",
+        json={"text": "  kwara   grants are free. ", "language": "en"},
+    )
+    assert r1.headers["x-tts-source"] == "yarngpt_live"
+    assert r2.headers["x-tts-source"] == "memory_cache"
+    assert len(transport.requests) == 1
+
+
+def test_tts_disk_cache_persists_across_service_restarts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    disk_dir = tmp_path / "disk_cache"
+    transport = RecordingTransport()
+
+    # Instance 1: live YarnGPT call writes MP3 to disk_dir
+    service1 = TTSService(
+        api_key="test-yarngpt-key",
+        voice_id="adaora",
+        demo_safe_mode=False,
+        static_audio_dir=_setup_static_audio_dir(tmp_path),
+        disk_cache_dir=disk_dir,
+        transport=transport,
+    )
+    monkeypatch.setattr(tts_router, "get_tts_service", lambda: service1)
+    client = TestClient(app)
+
+    phrase = "Ẹ kú iṣẹ́ mà! Iṣẹ́ wo ni ẹ ń ṣe ní Ìpínlẹ̀ Kwara?"
+    first = client.post("/api/tts/speak", json={"text": phrase, "language": "yo"})
+    assert first.status_code == 200
+    assert first.headers["x-tts-source"] == "yarngpt_live"
+    assert first.content == FAKE_MP3_BYTES
+    assert len(transport.requests) == 1
+    assert len(list(disk_dir.glob("*.mp3"))) == 1
+
+    # Instance 2: fresh empty RAM cache reads directly from disk with 0 YarnGPT calls
+    transport2 = RecordingTransport(raise_exc=RuntimeError("Should never call network"))
+    service2 = TTSService(
+        api_key="test-yarngpt-key",
+        voice_id="adaora",
+        demo_safe_mode=False,
+        static_audio_dir=_setup_static_audio_dir(tmp_path),
+        disk_cache_dir=disk_dir,
+        transport=transport2,
+    )
+    monkeypatch.setattr(tts_router, "get_tts_service", lambda: service2)
+
+    second = client.post("/api/tts/speak", json={"text": phrase, "language": "yo"})
+    assert second.status_code == 200
+    assert second.headers["x-tts-source"] == "disk_cache"
+    assert second.content == FAKE_MP3_BYTES
+    assert len(transport2.requests) == 0

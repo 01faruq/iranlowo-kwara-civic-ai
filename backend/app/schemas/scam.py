@@ -106,6 +106,7 @@ class ScamCheckResponse(BaseModel):
     localized_warning: str
     safe_alternative_urls: list[str] = Field(default_factory=list)
     audio_url: str | None = None
+    english_gloss: str | None = None
 
 
 def load_scam_rules(path: Path) -> ScamRulesConfig:

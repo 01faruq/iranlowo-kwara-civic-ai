@@ -1,28 +1,29 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchHealth, fetchPrograms } from './api/client'
-import { AppShell, type ActiveTab } from './components/AppShell'
+import { AppShell } from './components/AppShell'
 import { JudgeDrawer } from './components/JudgeDrawer'
-import type { DemoPersonaKey } from './components/JudgeDrawer'
+import { CitizenSessionProvider, useCitizenSession } from './context/CitizenSessionContext'
 import { DocCheck } from './pages/DocCheck'
 import { FindHelp } from './pages/FindHelp'
 import { ReadinessPack } from './pages/ReadinessPack'
 import { ScamShield } from './pages/ScamShield'
-import type { HealthResponse, LanguageCode, Program } from './types/api'
+import type { HealthResponse, Program } from './types/api'
 
-export function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('find-help')
-  const [language, setLanguage] = useState<LanguageCode>('yo')
+function IranlowoAppShell() {
+  const {
+    activeTab,
+    setActiveTab,
+    language,
+    setLanguage,
+    setSessionId,
+    setOralStory,
+    setSelectedProgramId,
+  } = useCitizenSession()
+
   const [health, setHealth] = useState<HealthResponse | null>(null)
   const [healthLoading, setHealthLoading] = useState(false)
   const [programs, setPrograms] = useState<Program[]>([])
   const [drawerOpen, setDrawerOpen] = useState(false)
-  // Persona picked from the Judge drawer -> consumed by FindHelp (nonce-keyed).
-  const [demoRequest, setDemoRequest] = useState<{ key: DemoPersonaKey; nonce: number } | null>(null)
-
-  // Shared citizen intake -> readiness pack state
-  const [sessionId, setSessionId] = useState(() => `sess_${Date.now()}`)
-  const [oralStory, setOralStory] = useState('')
-  const [selectedProgramId, setSelectedProgramId] = useState('kwara_ng_cares_2')
   const [autoGenerateNonce, setAutoGenerateNonce] = useState(0)
 
   const loadHealth = useCallback(async () => {
@@ -70,11 +71,6 @@ export function App() {
     setAutoGenerateNonce((n) => n + 1)
   }
 
-  const handlePickPersona = (key: DemoPersonaKey) => {
-    setActiveTab('find-help')
-    setDemoRequest((prev) => ({ key, nonce: (prev?.nonce ?? 0) + 1 }))
-  }
-
   return (
     <>
       <AppShell
@@ -88,15 +84,10 @@ export function App() {
         {activeTab === 'find-help' && (
           <FindHelp
             language={language}
-            onLanguageChange={setLanguage}
             programs={programs}
-            sessionId={sessionId}
-            onSessionIdChange={setSessionId}
-            oralStory={oralStory}
-            onOralStoryChange={setOralStory}
             onPreparePack={handlePreparePackFromMatch}
+            onOpenScamShield={() => setActiveTab('scam-shield')}
             onOpenDocCheck={() => setActiveTab('doc-check')}
-            demoRequest={demoRequest}
           />
         )}
 
@@ -108,11 +99,6 @@ export function App() {
           <ReadinessPack
             language={language}
             programs={programs}
-            sessionId={sessionId}
-            selectedProgramId={selectedProgramId}
-            onSelectedProgramIdChange={setSelectedProgramId}
-            oralStory={oralStory}
-            onOralStoryChange={setOralStory}
             autoGenerateNonce={autoGenerateNonce}
           />
         )}
@@ -124,9 +110,16 @@ export function App() {
         healthLoading={healthLoading}
         onRefreshHealth={() => void loadHealth()}
         onClose={() => setDrawerOpen(false)}
-        onPickPersona={handlePickPersona}
       />
     </>
+  )
+}
+
+export function App() {
+  return (
+    <CitizenSessionProvider>
+      <IranlowoAppShell />
+    </CitizenSessionProvider>
   )
 }
 

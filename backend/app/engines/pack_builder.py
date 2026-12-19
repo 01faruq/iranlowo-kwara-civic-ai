@@ -68,6 +68,9 @@ STORY_STAFF_INDICATORS: tuple[str, ...] = (
     r"\bemployees?\b",
     r"\bworkers?\b",
     r"\bapprentices?\b",
+    r"\bassistants?\b",
+    r"ọmọ\s+iṣẹ́",
+    r"omo\s+ise",
     r"òṣìṣẹ́",
     r"\bosise\b",
     r"\bhelpers?\b",
@@ -199,12 +202,45 @@ def _extract_explicit_staff_from_story(story_lower: str) -> str | None:
     return None
 
 
+def _build_funding_goal_sentence(goal_text: str) -> str:
+    """Produce a grounded English sentence describing the citizen's stated funding goal."""
+    cleaned = goal_text.strip()
+    lowered = cleaned.lower()
+    items: list[str] = []
+    if any(tok in lowered for tok in ("ata", "pepper")):
+        items.append("pepper")
+    if any(tok in lowered for tok in ("epo pupa", "palm oil")):
+        items.append("palm oil")
+    if any(tok in lowered for tok in ("ẹ̀gúsí", "egusi")):
+        items.append("egusi")
+    mentions_assistant = any(
+        tok in lowered for tok in ("ọmọ iṣẹ́", "omo ise", "assistant", "apprentice", "helper")
+    )
+
+    if items:
+        joined_items = ", ".join(items)
+        if mentions_assistant:
+            return (
+                f"I am applying for operational support to expand bulk inventory "
+                f"({joined_items}) and employ one local market assistant."
+            )
+        return (
+            f"I am applying for operational support to expand bulk inventory ({joined_items})."
+        )
+    if mentions_assistant:
+        return "I am applying for operational support to employ one local market assistant."
+    # Keep arbitrary English goals verbatim without inventing numbers or currency.
+    sanitized = cleaned.rstrip(".")
+    return f"I plan to use the support for: {sanitized}."
+
+
 def build_grounded_fallback_summary(
     oral_story: str,
     program: Program,
     language: LanguageCode = "en",
+    funding_goal: str | None = None,
 ) -> str:
-    """Build a strictly grounded formal English summary using ONLY facts stated in oral_story."""
+    """Build a strictly grounded formal English summary using ONLY facts stated by the citizen."""
     _ = language
     story_lower = oral_story.strip().lower()
 
@@ -337,7 +373,9 @@ def build_grounded_fallback_summary(
             parts.append(f"{connector} {joined_neg}")
         sentences.append(f"{', '.join(parts)}.")
 
-    if program.status == "CLOSED":
+    if funding_goal and funding_goal.strip():
+        sentences.append(_build_funding_goal_sentence(funding_goal))
+    elif program.status == "CLOSED":
         sentences.append(
             f"I am preparing my required documents ahead of the next official cycle of the "
             f"{program.short_name}."
@@ -514,12 +552,15 @@ def build_readiness_checklist(
             )
             continue
         if "photo of physical shop" in doc_lower:
+            is_verified = profile.has_shop_photo is True
             items.append(
                 ChecklistItem(
                     item="Clear Shop Photo (Physical Premises)",
-                    status="READY" if profile.has_shop_photo is True else "ACTION_NEEDED",
+                    status="READY" if is_verified else "ACTION_NEEDED",
                     action_step=(
-                        "Take a bright, clear photo of your physical shop or workshop front."
+                        "Shop/stall photo verified in memory (0 bytes stored)."
+                        if is_verified
+                        else "Take a bright, clear photo of your physical shop or workshop front."
                     ),
                 )
             )

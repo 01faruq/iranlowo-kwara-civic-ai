@@ -2,32 +2,68 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { requestSpeechAudio } from '../api/client'
 import { attachElementAnalyser, ensurePlaybackContext } from '../audio/analysers'
 import type { ManagedAnalyser } from '../audio/analysers'
+import { resolveStaticAudioClip } from '../design/audioManifest'
 import type { LanguageCode } from '../types/api'
+
+export type PlaybackTier = 'tier1_static' | 'tier2_live' | 'tier3_fallback' | null
+
+export interface ActiveVoiceCaption {
+  text: string
+  englishGloss: string | null
+  speaker?: 'assistant' | 'citizen'
+  speakerLabel?: string
+}
 
 interface PlayOptions {
   text: string
   language: LanguageCode
+  clipId?: string | null
+  englishGloss?: string | null
   fallbackAudioUrl?: string | null
+  speaker?: 'assistant' | 'citizen'
+  speakerLabel?: string
+  onEnded?: () => void
 }
 
+const LIVE_TTS_TIMEOUT_MS = 6500
+
 /**
- * Clean 3-tier voice player hook:
- * 1) Calls POST /api/tts/speak (YarnGPT live / RAM cache / static MP3)
- * 2) Falls back to static public audio URL if provided
- * 3) Falls back to browser window.speechSynthesis
+ * 3-tier hybrid YarnGPT audio hook:
+ * - Tier 1 (Static Local Cache): plays /audio/{yoruba,english,pidgin}/*.mp3 directly (0ms latency)
+ * - Tier 2 (Live YarnGPT + Backend LRU Cache): POST /api/tts/speak with strict 4.5s timeout
+ * - Tier 3 (Silent Fallback): browser speechSynthesis + synthetic orb wave + live captions
  */
 export function useVoicePlayer() {
   const [isLoading, setIsLoading] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
-  // Live FFT tap on the playing <audio> (null for speechSynthesis fallback).
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null)
+  const [playbackTier, setPlaybackTier] = useState<PlaybackTier>(null)
+  const [activeCaption, setActiveCaption] = useState<ActiveVoiceCaption | null>(null)
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const objectUrlRef = useRef<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const timeoutRef = useRef<number | null>(null)
   const managedRef = useRef<ManagedAnalyser | null>(null)
+  const playTokenRef = useRef(0)
+  const onEndedRef = useRef<(() => void) | null>(null)
 
-  const stop = useCallback(() => {
+  const clearTimer = () => {
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current)
+      timeoutRef.current = null
+    }
+  }
+
+  const consumeEnded = useCallback(() => {
+    const cb = onEndedRef.current
+    onEndedRef.current = null
+    cb?.()
+  }, [])
+
+  const stopInternal = useCallback((fireEnded: boolean) => {
+    playTokenRef.current += 1
+    clearTimer()
     abortRef.current?.abort()
     abortRef.current = null
 
@@ -49,43 +85,90 @@ export function useVoicePlayer() {
     }
     setIsLoading(false)
     setIsPlaying(false)
-  }, [])
-
-  useEffect(() => stop, [stop])
-
-  const speakWithWebSpeech = useCallback((text: string, language: LanguageCode) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setIsPlaying(false)
-      return
+    setPlaybackTier(null)
+    setActiveCaption(null)
+    if (fireEnded) {
+      consumeEnded()
+    } else {
+      onEndedRef.current = null
     }
-    try {
-      window.speechSynthesis.cancel()
-      const utterance = new SpeechSynthesisUtterance(text)
-      utterance.lang = language === 'yo' ? 'yo-NG' : 'en-NG'
-      utterance.rate = 0.95
-      utterance.onstart = () => setIsPlaying(true)
-      utterance.onend = () => setIsPlaying(false)
-      utterance.onerror = () => setIsPlaying(false)
-      window.speechSynthesis.speak(utterance)
-    } catch {
-      setIsPlaying(false)
-    }
-  }, [])
+  }, [consumeEnded])
+
+  const stop = useCallback(() => stopInternal(false), [stopInternal])
+  const finishNow = useCallback(() => stopInternal(true), [stopInternal])
+
+  useEffect(() => () => stopInternal(false), [stopInternal])
+
+  const speakWithWebSpeech = useCallback(
+    (text: string, language: LanguageCode, token: number) => {
+      if (playTokenRef.current !== token) return
+      setPlaybackTier('tier3_fallback')
+      setAnalyser(null)
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        setIsLoading(false)
+        setIsPlaying(false)
+        consumeEnded()
+        return
+      }
+      try {
+        window.speechSynthesis.cancel()
+        const utterance = new SpeechSynthesisUtterance(text)
+        utterance.lang = language === 'yo' ? 'yo-NG' : 'en-NG'
+        utterance.rate = 0.95
+        utterance.onstart = () => {
+          if (playTokenRef.current !== token) return
+          setIsLoading(false)
+          setIsPlaying(true)
+        }
+        utterance.onend = () => {
+          if (playTokenRef.current !== token) return
+          setIsPlaying(false)
+          setActiveCaption(null)
+          consumeEnded()
+        }
+        utterance.onerror = () => {
+          if (playTokenRef.current !== token) return
+          setIsLoading(false)
+          setIsPlaying(false)
+          consumeEnded()
+        }
+        window.speechSynthesis.speak(utterance)
+        setIsLoading(false)
+        setIsPlaying(true)
+      } catch {
+        setIsLoading(false)
+        setIsPlaying(false)
+        consumeEnded()
+      }
+    },
+    [consumeEnded],
+  )
 
   const playUrl = useCallback(
-    (url: string, isObjectUrl: boolean, fallbackText: string, language: LanguageCode) => {
+    (
+      url: string,
+      isObjectUrl: boolean,
+      tier: PlaybackTier,
+      token: number,
+      onFail: () => void,
+    ) => {
+      if (playTokenRef.current !== token) return
       const audio = new Audio(url)
       audioRef.current = audio
       if (isObjectUrl) {
         objectUrlRef.current = url
       }
 
-      // Tap playback for the VoiceOrb spectrum (same-origin / blob only; audible).
       const managed = attachElementAnalyser(audio, url)
       managedRef.current = managed
       setAnalyser(managed?.analyser ?? null)
+      setPlaybackTier(tier)
 
+      let settled = false
       const cleanup = () => {
+        managedRef.current?.close()
+        managedRef.current = null
+        setAnalyser(null)
         if (isObjectUrl && objectUrlRef.current === url) {
           URL.revokeObjectURL(url)
           objectUrlRef.current = null
@@ -95,73 +178,143 @@ export function useVoicePlayer() {
         }
       }
 
+      const failOnce = () => {
+        if (settled || playTokenRef.current !== token) return
+        settled = true
+        cleanup()
+        onFail()
+      }
+
       audio.onplay = () => {
+        if (playTokenRef.current !== token) return
         setIsLoading(false)
         setIsPlaying(true)
       }
       audio.onended = () => {
+        if (playTokenRef.current !== token) return
+        settled = true
         cleanup()
         setIsPlaying(false)
+        setActiveCaption(null)
+        consumeEnded()
       }
-      audio.onerror = () => {
-        cleanup()
-        setIsLoading(false)
-        speakWithWebSpeech(fallbackText, language)
-      }
-
-      audio.play().catch(() => {
-        cleanup()
-        setIsLoading(false)
-        speakWithWebSpeech(fallbackText, language)
-      })
+      audio.onerror = failOnce
+      audio.play().catch(failOnce)
     },
-    [speakWithWebSpeech],
+    [consumeEnded],
   )
 
   const play = useCallback(
-    async ({ text, language, fallbackAudioUrl }: PlayOptions) => {
+    async ({
+      text,
+      language,
+      clipId,
+      englishGloss,
+      fallbackAudioUrl,
+      speaker = 'assistant',
+      speakerLabel,
+      onEnded,
+    }: PlayOptions) => {
       const trimmed = text.trim()
-      if (!trimmed) return
+      if (!trimmed) {
+        onEnded?.()
+        return
+      }
 
-      stop()
-      ensurePlaybackContext() // must run inside the user gesture
+      stopInternal(false)
+      onEndedRef.current = onEnded ?? null
+      const token = playTokenRef.current
+      await ensurePlaybackContext()
+      if (playTokenRef.current !== token) return
+
+      const manifestEntry = resolveStaticAudioClip(trimmed, language, clipId)
+      setActiveCaption({
+        text: trimmed,
+        englishGloss: englishGloss ?? manifestEntry?.englishGloss ?? null,
+        speaker: speaker ?? manifestEntry?.speaker ?? 'assistant',
+        speakerLabel,
+      })
       setIsLoading(true)
 
-      const controller = new AbortController()
-      abortRef.current = controller
+      const runTier2AndTier3 = async () => {
+        if (playTokenRef.current !== token) return
+        const controller = new AbortController()
+        abortRef.current = controller
+        clearTimer()
+        timeoutRef.current = window.setTimeout(() => {
+          controller.abort()
+        }, LIVE_TTS_TIMEOUT_MS)
 
-      try {
-        const result = await requestSpeechAudio({
-          text: trimmed,
-          language,
-          signal: controller.signal,
-        })
-        if (controller.signal.aborted) return
+        try {
+          const result = await requestSpeechAudio({
+            text: trimmed,
+            language,
+            signal: controller.signal,
+          })
+          clearTimer()
+          if (playTokenRef.current !== token || controller.signal.aborted) return
 
-        if (result.kind === 'audio') {
-          const objectUrl = URL.createObjectURL(result.blob)
-          playUrl(objectUrl, true, trimmed, language)
-          return
-        }
+          if (result.kind === 'audio') {
+            const objectUrl = URL.createObjectURL(result.blob)
+            playUrl(objectUrl, true, 'tier2_live', token, () => {
+              if (fallbackAudioUrl) {
+                playUrl(fallbackAudioUrl, false, 'tier1_static', token, () => {
+                  speakWithWebSpeech(trimmed, language, token)
+                })
+              } else {
+                speakWithWebSpeech(trimmed, language, token)
+              }
+            })
+            return
+          }
 
-        setIsLoading(false)
-        if (fallbackAudioUrl) {
-          playUrl(fallbackAudioUrl, false, trimmed, language)
-          return
+          if (fallbackAudioUrl) {
+            playUrl(fallbackAudioUrl, false, 'tier1_static', token, () => {
+              speakWithWebSpeech(trimmed, language, token)
+            })
+            return
+          }
+          speakWithWebSpeech(trimmed, language, token)
+        } catch {
+          clearTimer()
+          if (playTokenRef.current !== token) return
+          if (fallbackAudioUrl) {
+            playUrl(fallbackAudioUrl, false, 'tier1_static', token, () => {
+              speakWithWebSpeech(trimmed, language, token)
+            })
+            return
+          }
+          speakWithWebSpeech(trimmed, language, token)
         }
-        speakWithWebSpeech(trimmed, language)
-      } catch {
-        if (controller.signal.aborted) return
-        setIsLoading(false)
-        if (fallbackAudioUrl) {
-          playUrl(fallbackAudioUrl, false, trimmed, language)
-          return
-        }
-        speakWithWebSpeech(trimmed, language)
       }
+
+      if (manifestEntry) {
+        playUrl(manifestEntry.path, false, 'tier1_static', token, () => {
+          void runTier2AndTier3()
+        })
+        return
+      }
+
+      if (fallbackAudioUrl) {
+        playUrl(fallbackAudioUrl, false, 'tier1_static', token, () => {
+          void runTier2AndTier3()
+        })
+        return
+      }
+
+      await runTier2AndTier3()
     },
-    [playUrl, speakWithWebSpeech, stop],
+    [playUrl, speakWithWebSpeech, stopInternal],
   )
 
-  return { isLoading, isPlaying, analyser, play, stop }
+  return {
+    isLoading,
+    isPlaying,
+    analyser,
+    playbackTier,
+    activeCaption,
+    play,
+    stop,
+    finishNow,
+  }
 }

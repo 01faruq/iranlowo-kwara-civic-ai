@@ -18,7 +18,7 @@ class Settings(BaseSettings):
 
     gemini_api_key: str = Field(default="", repr=False)
     yarngpt_api_key: str = Field(default="", repr=False)
-    yarngpt_voice_id: str = ""
+    yarngpt_voice_id: str = "adaora"
     demo_safe_mode: bool = False
     app_env: str = "development"
     programs_data_path: Path = REPO_ROOT / "data" / "kwara_programs.json"
@@ -28,8 +28,9 @@ class Settings(BaseSettings):
     session_db_path: Path = REPO_ROOT / "backend" / "ephemeral_sessions.sqlite3"
     gemini_model: str = "gemini-2.5-flash"
     gemini_timeout_seconds: float = 10.0
-    yarngpt_timeout_seconds: float = 12.0
+    yarngpt_timeout_seconds: float = 6.0
     static_audio_dir: Path = REPO_ROOT / "frontend" / "public" / "audio"
+    tts_disk_cache_dir: Path = REPO_ROOT / "frontend" / "public" / "audio" / "cache"
     cors_origins: list[str] = Field(
         default_factory=lambda: [
             "http://localhost:5173",

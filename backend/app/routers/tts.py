@@ -20,6 +20,7 @@ def get_tts_service() -> TTSService:
         timeout_seconds=settings.yarngpt_timeout_seconds,
         demo_safe_mode=settings.demo_safe_mode,
         static_audio_dir=settings.static_audio_dir,
+        disk_cache_dir=settings.tts_disk_cache_dir,
     )
 
 

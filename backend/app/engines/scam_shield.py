@@ -326,4 +326,5 @@ def analyze_scam_message(
         localized_warning=localized_warning,
         safe_alternative_urls=safe_urls,
         audio_url=None,
+        english_gloss=warning_bundle.en,
     )

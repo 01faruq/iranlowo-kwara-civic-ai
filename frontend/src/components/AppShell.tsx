@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { duration } from '../design/motion'
 import type { HealthResponse, LanguageCode } from '../types/api'
 import { ShellHeader } from './ShellHeader'
+import { StageDemoBar } from './StageDemoBar'
 import { TabBar } from './TabBar'
 import type { ActiveTab } from './TabBar'
 
@@ -57,6 +58,7 @@ export function AppShell({
           <div aria-hidden="true" className="h-[calc(5.5rem+env(safe-area-inset-bottom))]" />
         </main>
 
+        <StageDemoBar />
         <TabBar activeTab={activeTab} onTabChange={onTabChange} language={language} />
       </div>
     </div>

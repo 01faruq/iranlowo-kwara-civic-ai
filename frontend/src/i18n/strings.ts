@@ -46,7 +46,7 @@ export const SCAM_HEADLINES: Record<ScamVerdict, Record<LanguageCode, string>> =
 
 export const DEMO_PERSONAS = {
   mamaBilikis: {
-    label: 'Mama Bilikis (Oja Oba Trader)',
+    label: 'Mama Bilikis (Iya Oloja 7-Beat Demo)',
     sessionId: 'demo_mama_bilikis_001',
     language: 'yo' as LanguageCode,
     text: 'Mo ń ta ata àti oúnjẹ ní ṣọ́ọ̀bù mi ní Ọjà Ọba ní Ilorin West fún ọdún márùn-ún báyìí. Mo ní NIN àti àkáǹtì báǹkì, ṣùgbọ́n mi ò ní CAC. Mo fẹ́ mọ̀ bóyá ìjọba Kwara ní ìrànlọ́wọ́ fún oníṣòwò bíi tèmi.',
@@ -57,6 +57,22 @@ export const DEMO_PERSONAS = {
     language: 'en' as LanguageCode,
     text: "I am a 300-level Kwara State indigene student at a federal university in Ilorin. I have my NIN and admission letter, but I don't have KWASRRA ID yet. Can I apply for the Kwara State Bursary today?",
   },
+}
+
+/** 7-beat Iya Oloja (Mama Bilikis) guided walkthrough lines — 100% synthetic. */
+export const IYA_OLOJA_BEATS = {
+  beat1Yo:
+    'Ẹ káàsán o. Mo ń ta ata àti oúnjẹ ní Ọjà Ọba ní Ìlọrin. Àwọn aládùúgbò mi ń sọ pé ìjọba Kwara ń pín owó ìrànlọ́wọ́, mo fẹ́ mọ̀ bóyá mo yẹ fún un.',
+  beat2Yo:
+    'Bẹ́ẹ̀ ni, mo ní ṣọ́ọ̀bù ti ara mi níbẹ̀. Ó ti tó ọdún mẹ́rin báyìí tí mo ti ń tà níbẹ̀.',
+  beat3Yo:
+    'Mo ní NIN àti BVN mi, ṣùgbọ́n mi ò tíì ṣe CAC tàbí KWASRRA.',
+  beat4ScamMessage:
+    'URGENT KWARA NG-CARES ₦50,000! Pay ₦2,500 form fee at http://bit.ly/kwara-grant to collect today!',
+  beat6GoalYo:
+    'Màá fi ra àpò ata, epo pupa, àti ẹ̀gúsí sí i ní ṣọ́ọ̀bù mi, kí n sì tún lè gba ọmọ iṣẹ́ kan sí i.',
+  beat6GoalEn:
+    'I will buy more bags of pepper, palm oil, and egusi for my stall, and hire one assistant.',
 }
 
 export const SCAM_QUICK_SAMPLES = {

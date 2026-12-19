@@ -116,19 +116,27 @@ export function ProgramCard({ match, agency, onPreparePack }: ProgramCardProps) 
             <BadgeCheck className="h-4 w-4 text-brand" aria-hidden="true" />
             Verified: {match.last_verified}
           </span>
-          {match.official_urls.map((url) => (
-            <a
-              key={url}
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Open official portal ${url}`}
-              className="inline-flex items-center gap-1 font-bold text-brand underline decoration-2 underline-offset-2 hover:text-brand-hover"
-            >
-              <span>Official Portal</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
-          ))}
+          {match.official_urls.map((url) => {
+            let label = 'Official Portal'
+            try {
+              label = new URL(url).hostname
+            } catch {
+              label = url
+            }
+            return (
+              <a
+                key={url}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open official portal ${url}`}
+                className="inline-flex items-center gap-1 rounded-full bg-[#D1FAE5]/70 px-3 py-1 font-bold text-[#065F46] underline decoration-2 underline-offset-2 hover:bg-[#A7F3D0]"
+              >
+                <span>{label}</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            )
+          })}
         </div>
 
         <Button

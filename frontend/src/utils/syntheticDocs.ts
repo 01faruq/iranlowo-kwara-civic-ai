@@ -91,3 +91,62 @@ export async function createSyntheticMismatchDemoFiles(): Promise<File[]> {
 
   return [admissionLetter, studentId]
 }
+
+/**
+ * Generate a deliberately blurry (soft gradient + blur) synthetic stall photo in memory
+ * so the backend OpenCV Laplacian-variance gate rejects it with TOO_BLURRY (< 60)
+ * while keeping mean brightness comfortable (~135, so it triggers blur, not darkness).
+ */
+export async function createSyntheticBlurryStallPhoto(): Promise<File> {
+  const canvas = document.createElement('canvas')
+  canvas.width = 900
+  canvas.height = 600
+  const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    throw new Error('Canvas 2D context is unavailable in this browser.')
+  }
+
+  const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height)
+  grad.addColorStop(0, '#9CA3AF')
+  grad.addColorStop(0.5, '#6B7280')
+  grad.addColorStop(1, '#4B5563')
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+  // Soft low-frequency shadow band (no sharp edges -> low Laplacian variance)
+  ctx.save()
+  ctx.filter = 'blur(26px)'
+  ctx.fillStyle = '#B4B9C2'
+  ctx.fillRect(100, 120, 700, 340)
+  ctx.fillStyle = '#5B6472'
+  ctx.font = 'bold 48px sans-serif'
+  ctx.fillText('OJA OBA MARKET STALL', 150, 290)
+  ctx.restore()
+
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((result) => {
+      if (result) resolve(result)
+      else reject(new Error('Failed to render blurry synthetic stall photo'))
+    }, 'image/png')
+  })
+
+  return new File([blob], 'synthetic_shop_photo_blurry.png', { type: 'image/png' })
+}
+
+/**
+ * Generate a crisp, daylight-bright synthetic Oja Oba stall photo in memory
+ * that reliably passes OpenCV sharpness & glare checks and maps to doc_type="shop_photo".
+ */
+export async function createSyntheticClearStallPhoto(): Promise<File> {
+  return renderSyntheticDocPng(
+    'synthetic_shop_photo_clear.png',
+    'OJA OBA MARKET — PHYSICAL STALL PHOTO',
+    [
+      'Document Type: Physical Shop / Market Stall',
+      'Location: Oja Oba Market, Ilorin West LGA',
+      'Trade: Foodstuff & Pepper Stall (4 Years)',
+      'Lighting: Clear Daylight · All 4 Edges Visible',
+      'Privacy: Verified In-Memory Only (0 Bytes Saved)',
+    ],
+  )
+}

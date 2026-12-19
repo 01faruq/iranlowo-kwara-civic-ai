@@ -74,3 +74,4 @@ class DocumentVerifyResponse(BaseModel):
     missing_required_docs: list[str] = Field(default_factory=list)
     localized_guidance: str
     demo_fallback_used: bool = False
+    english_gloss: str | None = None

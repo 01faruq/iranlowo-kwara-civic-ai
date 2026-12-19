@@ -36,6 +36,12 @@ class CitizenProfile(BaseModel):
     has_rent_or_utility_receipt: bool | None = None
     requested_program_query: str | None = None
     as_of_date: date | None = None
+    # Additive guided-intake slots (non-PII metadata only)
+    business_type: str | None = None
+    locality: str | None = None
+    docs_owned: list[str] = Field(default_factory=list)
+    missing_docs: list[str] = Field(default_factory=list)
+    funding_goal: str | None = None
 
 
 class ProgramMatch(BaseModel):

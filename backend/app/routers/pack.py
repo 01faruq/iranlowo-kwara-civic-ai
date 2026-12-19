@@ -43,16 +43,39 @@ async def generate_readiness_pack(req: PackGenerateRequest) -> PackGenerateRespo
     existing_session = session_store.get_session(req.session_id)
     base_profile = existing_session.profile if existing_session else CitizenProfile()
     story_updates = _extract_slot_updates_rule_based(req.oral_story, base_profile)
-    merged_profile = merge_citizen_profile(
-        base_profile,
-        story_updates.model_dump(exclude_none=True),
+    update_dict = story_updates.model_dump(exclude_none=True)
+
+    # Sync non-PII boolean flags from in-memory Doc Check metadata
+    doc_flag_map = {
+        "shop_photo": "has_shop_photo",
+        "rent_receipt": "has_rent_or_utility_receipt",
+        "utility_bill": "has_rent_or_utility_receipt",
+        "nin_slip": "has_nin",
+        "kwasrra_id": "has_kwasrra_id",
+        "business_plan": "has_business_plan",
+        "admission_letter": "has_admission_letter",
+    }
+    for doc_type in req.verified_doc_types:
+        flag_name = doc_flag_map.get(doc_type.strip().lower())
+        if flag_name is not None:
+            update_dict[flag_name] = True
+
+    effective_goal = (
+        req.funding_goal.strip()
+        if req.funding_goal and req.funding_goal.strip()
+        else base_profile.funding_goal
     )
+    if effective_goal:
+        update_dict["funding_goal"] = effective_goal
+
+    merged_profile = merge_citizen_profile(base_profile, update_dict)
 
     gemini_service = get_gemini_service()
     summary_result = await gemini_service.generate_formal_summary(
         oral_story=req.oral_story,
         program=program,
         language=req.language,
+        funding_goal=effective_goal,
     )
 
     official_urls = build_official_urls(program, merged_profile, registry)

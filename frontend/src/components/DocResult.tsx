@@ -1,8 +1,8 @@
-import { AlertTriangle, CheckCircle2, FileWarning } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, FileWarning, Loader2, ShieldCheck, Volume2 } from 'lucide-react'
 import { m } from 'motion/react'
 import { Reveal, Surface } from '../design/blocks'
 import { staggerList, tickIn } from '../design/motion'
-import type { DocumentVerifyResponse } from '../types/api'
+import type { DocumentVerifyResponse, LanguageCode } from '../types/api'
 import { DocFileCard } from './DocFileCard'
 
 /* Safety contract colours: identical in Daylight and Night. */
@@ -24,8 +24,25 @@ function overallBadge(status: DocumentVerifyResponse['overall_status']) {
   }
 }
 
-export function DocResult({ result }: { result: DocumentVerifyResponse }) {
+interface DocResultProps {
+  result: DocumentVerifyResponse
+  language?: LanguageCode
+  isVoiceLoading?: boolean
+  isSpeaking?: boolean
+  onPlayGuidance?: () => void
+}
+
+export function DocResult({
+  result,
+  language = 'en',
+  isVoiceLoading = false,
+  isSpeaking = false,
+  onPlayGuidance,
+}: DocResultProps) {
   const badge = overallBadge(result.overall_status)
+  const anySharpPassed = result.files.some((f) => f.quality_check.passed)
+  const glarePassed = result.files.every((f) => f.quality_check.issue !== 'OVEREXPOSED_GLARE')
+
   return (
     <div className="space-y-4">
       <Reveal>
@@ -35,6 +52,43 @@ export function DocResult({ result }: { result: DocumentVerifyResponse }) {
             {result.program_name}
           </span>
           <p className="mt-3 text-base font-semibold leading-relaxed">{result.localized_guidance}</p>
+          {language !== 'en' && result.english_gloss && (
+            <p className="mt-2 rounded-2xl border border-current/20 bg-white/75 px-3 py-2 text-xs font-semibold leading-relaxed text-[#0F172A] sm:text-sm">
+              <strong className="mr-1.5 uppercase">EN:</strong>
+              {result.english_gloss}
+            </p>
+          )}
+          {result.overall_status === 'READY' && anySharpPassed && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-extrabold text-[#065F46]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                Sharpness Pass ✓
+              </span>
+              {glarePassed && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1">
+                  Glare Pass ✓
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1">
+                Deleted from memory ✓
+              </span>
+            </div>
+          )}
+          {onPlayGuidance && (
+            <button
+              type="button"
+              onClick={onPlayGuidance}
+              disabled={isVoiceLoading}
+              className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 border-current bg-white px-4 text-sm font-extrabold shadow-sm disabled:opacity-60"
+            >
+              {isVoiceLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Volume2 className={`h-4 w-4 ${isSpeaking ? 'animate-pulse' : ''}`} aria-hidden="true" />
+              )}
+              <span>{isSpeaking ? 'Stop Coaching' : 'Play Voice Coaching'}</span>
+            </button>
+          )}
         </div>
       </Reveal>
 

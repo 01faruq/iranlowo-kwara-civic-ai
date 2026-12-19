@@ -24,6 +24,21 @@ class SessionState(BaseModel):
     language: LanguageCode
     profile: CitizenProfile
     turn_count: int = 0
+    last_asked_slot: str | None = None
+
+
+def _dedupe_str_list(values: list[str]) -> list[str]:
+    seen: set[str] = set()
+    result: list[str] = []
+    for item in values:
+        cleaned = str(item).strip()
+        if not cleaned:
+            continue
+        key = cleaned.upper()
+        if key not in seen:
+            seen.add(key)
+            result.append(cleaned)
+    return result
 
 
 def sanitize_profile_dict(raw: Mapping[str, Any]) -> dict[str, Any]:
@@ -39,8 +54,52 @@ def merge_citizen_profile(
     existing: CitizenProfile, updates: Mapping[str, Any]
 ) -> CitizenProfile:
     """Merge non-null sanitized updates onto an existing CitizenProfile."""
+    clean_updates = sanitize_profile_dict(updates)
     merged = existing.model_dump(exclude_none=True)
-    merged.update(sanitize_profile_dict(updates))
+
+    existing_owned = _dedupe_str_list(list(existing.docs_owned))
+    existing_missing = _dedupe_str_list(list(existing.missing_docs))
+    incoming_owned = clean_updates.pop("docs_owned", None)
+    incoming_missing = clean_updates.pop("missing_docs", None)
+
+    merged.update(clean_updates)
+
+    if incoming_owned:
+        new_owned_keys = {str(x).strip().upper() for x in incoming_owned if str(x).strip()}
+        owned = _dedupe_str_list(existing_owned + list(incoming_owned))
+        missing = [m for m in existing_missing if m.upper() not in new_owned_keys]
+    else:
+        owned = existing_owned
+        missing = existing_missing
+
+    if incoming_missing:
+        new_missing_keys = {str(x).strip().upper() for x in incoming_missing if str(x).strip()}
+        if not incoming_owned:
+            owned = [o for o in owned if o.upper() not in new_missing_keys]
+        missing = _dedupe_str_list(missing + list(incoming_missing))
+        owned_keys = {o.upper() for o in owned}
+        missing = [m for m in missing if m.upper() not in owned_keys]
+
+    # Keep doc lists consistent with explicit boolean flags
+    flag_doc_map = (
+        ("has_nin", "NIN"),
+        ("has_bank_account", "BVN"),
+        ("has_cac", "CAC"),
+        ("has_kwasrra_id", "KWASRRA"),
+    )
+    for flag, label in flag_doc_map:
+        val = clean_updates.get(flag)
+        if val is True:
+            if label.upper() not in {o.upper() for o in owned}:
+                owned.append(label)
+            missing = [m for m in missing if m.upper() != label.upper()]
+        elif val is False:
+            owned = [o for o in owned if o.upper() != label.upper()]
+            if label.upper() not in {m.upper() for m in missing}:
+                missing.append(label)
+
+    merged["docs_owned"] = owned
+    merged["missing_docs"] = missing
     return CitizenProfile.model_validate(merged)
 
 
@@ -69,10 +128,17 @@ class SessionStore:
                 session_id TEXT PRIMARY KEY,
                 language TEXT NOT NULL,
                 profile_json TEXT NOT NULL,
-                turn_count INTEGER NOT NULL DEFAULT 0
+                turn_count INTEGER NOT NULL DEFAULT 0,
+                last_asked_slot TEXT
             )
             """
         )
+        columns = {
+            row[1]
+            for row in conn.execute("PRAGMA table_info(sessions)").fetchall()
+        }
+        if "last_asked_slot" not in columns:
+            conn.execute("ALTER TABLE sessions ADD COLUMN last_asked_slot TEXT")
         conn.commit()
 
     def _connect(self) -> sqlite3.Connection:
@@ -91,7 +157,7 @@ class SessionStore:
             conn = self._connect()
             try:
                 row = conn.execute(
-                    "SELECT session_id, language, profile_json, turn_count "
+                    "SELECT session_id, language, profile_json, turn_count, last_asked_slot "
                     "FROM sessions WHERE session_id = ?",
                     (session_id,),
                 ).fetchone()
@@ -109,6 +175,7 @@ class SessionStore:
             language=row[1],
             profile=profile,
             turn_count=int(row[3]),
+            last_asked_slot=row[4] if len(row) > 4 else None,
         )
 
     def save_session(self, state: SessionState) -> SessionState:
@@ -123,14 +190,23 @@ class SessionStore:
             try:
                 conn.execute(
                     """
-                    INSERT INTO sessions (session_id, language, profile_json, turn_count)
-                    VALUES (?, ?, ?, ?)
+                    INSERT INTO sessions (
+                        session_id, language, profile_json, turn_count, last_asked_slot
+                    )
+                    VALUES (?, ?, ?, ?, ?)
                     ON CONFLICT(session_id) DO UPDATE SET
                         language = excluded.language,
                         profile_json = excluded.profile_json,
-                        turn_count = excluded.turn_count
+                        turn_count = excluded.turn_count,
+                        last_asked_slot = excluded.last_asked_slot
                     """,
-                    (state.session_id, state.language, profile_json, state.turn_count),
+                    (
+                        state.session_id,
+                        state.language,
+                        profile_json,
+                        state.turn_count,
+                        state.last_asked_slot,
+                    ),
                 )
                 conn.commit()
             finally:
@@ -142,6 +218,7 @@ class SessionStore:
             language=state.language,
             profile=clean_profile,
             turn_count=state.turn_count,
+            last_asked_slot=state.last_asked_slot,
         )
 
     def delete_session(self, session_id: str) -> None:

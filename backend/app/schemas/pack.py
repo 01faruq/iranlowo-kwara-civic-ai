@@ -34,6 +34,8 @@ class PackGenerateRequest(BaseModel):
     program_id: str = Field(min_length=1, max_length=128)
     oral_story: str = Field(min_length=1, max_length=4000)
     language: LanguageCode = "en"
+    funding_goal: str | None = Field(default=None, max_length=1000)
+    verified_doc_types: list[str] = Field(default_factory=list)
 
     @field_validator("oral_story")
     @classmethod

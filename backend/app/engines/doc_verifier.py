@@ -294,6 +294,18 @@ def verify_documents(
         missing_docs=missing_docs,
         language=language,
     )
+    english_gloss = (
+        guidance
+        if language == "en"
+        else _build_localized_guidance(
+            program=program,
+            overall_status=overall_status,
+            file_results=file_results,
+            name_issues=name_issues,
+            missing_docs=missing_docs,
+            language="en",
+        )
+    )
 
     return DocumentVerifyResponse(
         program_id=program.id,
@@ -304,4 +316,5 @@ def verify_documents(
         missing_required_docs=missing_docs,
         localized_guidance=guidance,
         demo_fallback_used=demo_fallback_used,
+        english_gloss=english_gloss,
     )

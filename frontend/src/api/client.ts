@@ -56,7 +56,15 @@ export async function submitVoiceIntake(params: {
     if (params.text && params.text.trim()) {
       form.append('text', params.text.trim())
     }
-    form.append('audio', params.audioBlob, 'voice_intake.webm')
+    const mime = (params.audioBlob.type || '').toLowerCase()
+    const ext = mime.includes('mp4')
+      ? 'm4a'
+      : mime.includes('ogg')
+        ? 'ogg'
+        : mime.includes('wav')
+          ? 'wav'
+          : 'webm'
+    form.append('audio', params.audioBlob, `voice_intake.${ext}`)
 
     const response = await fetch('/api/voice/intake', {
       method: 'POST',

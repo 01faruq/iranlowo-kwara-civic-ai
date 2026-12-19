@@ -149,4 +149,87 @@
   - **360px Quick Test chip clipping:** Initial run clipped `"Official KWASSIP"` on 360px mobile; fixed by stacking the compact `QUICK TEST` eyebrow label above the chip row, tightening Yorùbá chip labels (`NG-CARES Ayédèrú`, `KWASSIP Tòótọ́`), and using `rows={3}` on the textarea so both chips sit cleanly on one row above the floating pill dock at `360×740`.
   - **Cross-sandbox proxy:** Sandboxed Vite couldn't reach host FastAPI on `127.0.0.1:8000` (returning `502`); switched QA script to serve `frontend/dist` and proxy `/api` directly to live FastAPI during screenshot verification.
 
+### Guided Journey Upgrade — 4-Act / 7-Beat Iya Oloja Voice Flow, Cross-Tab Sync & Tier-1 YarnGPT Audio (`Sat Dec 19`)
+- **Agent / Skill Used:** Antigravity (planning + execution turn; additive-only backend schema updates preserving all `25/25` golden evals and zero PII / zero disk-image invariants).
+- **What Changed:**
+  1. **Step-by-Step Guided Intake Flow (Stop Premature Grant Dumps):** Added optional `business_type`, `locality`, `docs_owned`, `missing_docs`, and `funding_goal` slots to `CitizenProfile` / `ProfileSlotUpdate`, plus `english_gloss`, `spoken_summary_localized`, `spoken_summary_english`, `audio_clip_id`, and `missing_slots` to `IntakeResponse`. Added respectful Yorùbá (`Ẹ / yín / mà`, NFC Unicode) single-question templates (`shop_and_years`, `docs_owned`), compound-negation doc parsing (`ṣùgbọ́n mi ò tíì ṣe CAC tàbí KWASRRA`), pure-Python `build_spoken_coaching_summary`, animated glass `<ProfileChips />`, spoken coaching card (`₦0 FREE`), funding-goal capture prompt, and 3 contextual hand-off pills (`Scam Shield`, `Doc Check`, `My Pack`).
+  2. **Cross-Tab `CitizenSessionContext`:** Added `frontend/src/context/CitizenSessionContext.tsx` holding non-PII profile slots, `fundingGoal`, deterministic matches, and Doc Check boolean pass/fail metadata (never blobs or names). Wired all 4 tabs (`FindHelp`, `ScamShield`, `DocCheck`, `ReadinessPack`) plus `POST /api/pack/generate` (`funding_goal` + `verified_doc_types`) so Doc Check passes and funding goals sync live into `My Pack`. Added subtle `<AdireHairline />` dossier trim, matched scheme badges, and in-memory stall-photo verification badges in `PackOutput.tsx`.
+  3. **Dual-Language Subtitles:** Added optional `english_gloss` on `IntakeResponse`, `ScamCheckResponse`, and `DocumentVerifyResponse`. Updated `<VoiceStage />`, `FollowUpCard`, `ScamBanner`, and `DocResult` to display a crisp **EN** subtitle line beneath Yorùbá / Pidgin captions.
+  4. **3-Tier Hybrid YarnGPT Audio + 9 Pre-Cached Clips:** Added `scripts/generate_demo_audio.py` and generated all 9 respectful Yorùbá MP3s (`01_welcome_yo.mp3` .. `09_pack_ready_yo.mp3`, `1.2M` total, valid MPEG ADTS layer III 64 kbps 16 kHz mono) into `frontend/public/audio/yoruba/`. Added `frontend/src/design/audioManifest.ts`, upgraded `useVoicePlayer` (Tier 1 static `/audio/yoruba/*.mp3` → Tier 2 live `/api/tts/speak` with 4.5s timeout + Web Audio `AnalyserNode` → Tier 3 silent `speechSynthesis` + synthetic orb wave), and upgraded `TTSService` with normalized-text + voice-keyed `OrderedDict` LRU caching (128 max) and graceful `HTTP 402` / `5xx` fallback.
+  5. **Steppable Iya Oloja Stage Demo Bar:** Upgraded the **Mama Bilikis** preset in `JudgeDrawer.tsx` to enable a compact floating `<StageDemoBar />` driving all 7 beats (1→2→3→4→5A blurry→5B clear→6→7) using real backend rules and Tier-1 cached audio, with a clean **Exit Demo Bar** button. Added in-memory synthetic blurry and clear stall photo generators in `frontend/src/utils/syntheticDocs.ts`.
+- **Files Added / Modified:**
+  - Backend: `app/config.py`, `app/schemas/{eligibility,intake,scam,documents,pack}.py`, `app/services/{session_store,gemini_service,tts_service}.py`, `app/engines/{scam_shield,doc_verifier,pack_builder}.py`, `app/routers/{intake,pack}.py`, `tests/{test_intake,test_pack,test_tts}.py`.
+  - Scripts & Audio: `scripts/generate_demo_audio.py`, `frontend/public/audio/yoruba/01_welcome_yo.mp3` .. `09_pack_ready_yo.mp3`.
+  - Frontend: `src/context/CitizenSessionContext.tsx`, `src/design/audioManifest.ts`, `src/components/{ProfileChips,StageDemoBar,VoiceStage,FollowUpCard,ResultsSection,ScamBanner,DocResult,PackOutput,AppShell,JudgeDrawer}.tsx`, `src/hooks/{useVoicePlayer,usePackGenerator}.ts`, `src/audio/analysers.ts`, `src/pages/{FindHelp,ScamShield,DocCheck,ReadinessPack}.tsx`, `src/types/api.ts`, `src/i18n/strings.ts`, `src/utils/syntheticDocs.ts`, `src/App.tsx`.
+- **How I Checked & Tested It:**
+  - `backend/.venv/bin/pytest -v`: **96 passed in 19.00s** (including all **25/25 golden evals** + new 3-turn Iya Oloja intake, HTTP 402 / LRU cache TTS, and funding-goal + verified `shop_photo` pack tests).
+  - `backend/.venv/bin/ruff check . && backend/.venv/bin/pyright`: `All checks passed!` / `0 errors, 0 warnings, 0 informations` (after fixing 12 E501 line-length items).
+  - `frontend`: `oxlint` (`0 errors`, 4 minor React-compiler/fast-refresh warnings) and `npm run build` (`tsc -b && vite build`, clean EXIT 0).
+  - Audio check: verified all 9 files in `frontend/public/audio/yoruba/` are non-empty valid MPEG ADTS layer III audio via `file`.
+- **Edge Cases Caught & Fixed:**
+  - Removed `"oja oba"` / `"mandate market"` from auto-setting `has_physical_shop = True` in `_extract_slot_updates_rule_based` so mentioning a market alone never triggers a premature grant dump on Turn 1.
+  - Scoped `_matches_mama_bilikis` to preserve legacy 2-turn tests (`demo_mama_bilikis_001` / `"odun marun"`) while routing the new 3-turn Iya Oloja walkthrough through the guided state machine.
+  - Fixed impure `setActiveTab` call inside `setStageDemo((prev) => ...)` in `CitizenSessionContext.tsx` (now sibling updates + session reset on Replay) and derived `goalValue = draft ?? fundingGoal` in `ResultsSection.tsx` so Beat 6 updates the textarea immediately.
+  - **Pre-pitch check:** Listen to all 9 clips in `frontend/public/audio/yoruba/` to confirm natural Yorùbá pronunciation before pitching.
+
+### Interactive Multi-Persona Stage Demo Journey Map + YarnGPT Roleplay Pack (`Sat Dec 19`)
+- **Agent / Skill Used:** Antigravity (additive backend audio/slot mappings + full Stage Demo Journey Map UI).
+- **What Changed:**
+  - Expanded `scripts/generate_demo_audio.py` to batch-generate **22 clips** across `yoruba/`, `english/`, and `pidgin/` with two distinct YarnGPT voices (`"adaora"` for Iranlowo assistant, `"mary"` for Mama Bilikis citizen roleplay).
+  - Generated **19/22 real YarnGPT MP3s** (all 13/13 Mama Bilikis clips including 4 citizen clips in `"mary"` voice, all 4/4 Ibrahim Bursary English clips, and 2/3 Sola Pidgin clips). Hit **HTTP 402 Payment Required (YarnGPT credits exhausted)** on the last 3 clips (`pidgin/sola_03_pack_ready_pcm.mp3`, `english/amina_01_online_rule_trap_en.mp3`, `english/abstain_01_unverified_en.mp3`) — left un-faked so `useVoicePlayer` falls back cleanly to browser `speechSynthesis` + live captions until credits are topped up.
+  - Added `frontend/src/design/stageJourneys.ts` defining 4 complete citizen journeys (**Mama Bilikis / Iya Oloja** 8-beat walkthrough from Requesting → Guiding → Recommendation → Scam Save → Doc Check 5A/5B → Funding Goal → My Pack, **Ibrahim** 4-beat Bursary Closed/Scam/Mismatch/Waitlist flow, **Sola** 3-beat Pidgin Tailor flow, and **Rule Traps & Honesty** 2-beat Online-Only Exclusion + Out-of-Scope Abstention).
+  - Upgraded `JudgeDrawer.tsx` (`Stage Demo` tab) into an interactive **Journey Map** with persona selector pills, **Roleplay Voice (Citizen + AI)** toggle, connected vertical timeline, 1-tap play-from-any-beat buttons, and **"Start Full Journey (1/N)"** CTA.
+  - Upgraded `StageDemoBar.tsx`, `CitizenSessionContext.tsx`, `useVoicePlayer.ts` (added `onEnded` + `finishNow` chaining), `VoiceStage.tsx` (added `speakerBadge` pill), and all 4 page views (`FindHelp`, `ScamShield`, `DocCheck`, `ReadinessPack`) to execute any journey beat against real backend APIs.
+  - Added additive business-plan negation extraction (`has_business_plan=False`) in `gemini_service.py` and audio clip mappings for English/Pidgin use cases in `intake.py` and `tts_service.py`.
+- **How I Checked & Tested It:**
+  - `backend/.venv/bin/pytest -v`: **96 passed in 14.91s** (`25/25` golden evals).
+  - `backend/.venv/bin/ruff check . && backend/.venv/bin/pyright`: `All checks passed!` / `0 errors, 0 warnings, 0 informations`.
+  - `frontend`: `oxlint` (`0 errors`, 3 minor warnings) and `tsc -b && vite build` (`built in 862ms`).
+  - Verified all 19 saved MP3s via `file` (valid MPEG ADTS layer III, 64 kbps, 16 kHz, Mono).
+
+### Voice-First Interaction Flow, Edge-Case Hardening & Persistent Yorùbá YarnGPT Audio (`Sat Dec 19`)
+- **Agent / Skill Used:** Antigravity (planning + execution turn; additive schema updates preserving all `25/25` Golden Evals, zero PII, and zero user-uploaded audio/image disk persistence).
+- **What Changed:**
+  1. **Context-Aware Guided Intake & Edge Cases (`backend/app/schemas/intake.py`, `backend/app/services/session_store.py`, `backend/app/services/gemini_service.py`, `backend/app/routers/intake.py`):**
+     - Added `last_asked_slot` column (with safe `PRAGMA table_info` migration) to ephemeral SQLite `SessionStore` so short replies (`"Yes"`, `"No"`, `"Bẹ́ẹ̀ ni"`, `"Rárá"`, `"4"`, `"NIN nìkan"`, `"Mi ò mọ̀"`, `"Private"`) resolve deterministically against the last question asked.
+     - Fixed `determine_next_missing_slot` ordering bug where `"has_physical_shop" in missing` skipped ahead of `"location_lga"`; added `compute_intake_progress` returning `(intake_step, intake_total_steps)`.
+     - Added deterministic `classify_intake_intent` + respectful Yorùbá/Pidgin/English `EDGE_CASE_TEMPLATES` (`greeting_only`, `unclear_audio`, `out_of_context`, `scam_suspicion`). Edge-case turns do NOT burn `turn_count`, do NOT pollute `oralStory`, and never trigger premature empty-profile eligibility dumps (even after 7 consecutive off-topic inputs).
+     - Stripped audio MIME codec parameters (`audio/webm;codecs=opus` → `audio/webm`) before passing RAM bytes to Gemini, and gated `audio_clip_id` so live Gemini phrasing uses live YarnGPT TTS instead of mismatched static clips.
+  2. **Persistent Yorùbá YarnGPT Disk Cache (`backend/app/config.py`, `backend/app/services/tts_service.py`, `backend/app/routers/tts.py`, `scripts/generate_demo_audio.py`):**
+     - Set default `yarngpt_voice_id = "adaora"` and `yarngpt_timeout_seconds = 6.0` (fixes live HTTP 422 `body.voice: Field required`).
+     - Added atomic persistent disk cache (`TTSService.disk_cache_dir`, source `"disk_cache"`) under `frontend/public/audio/cache/` so every live YarnGPT synthesis persists across server restarts with zero repeat credit spend.
+     - Added 15 persistent Yorùbá prompt specs (`--prompts` flag) under `frontend/public/audio/yoruba/prompts/` covering occupation, location, shop/years, docs, NIN, bank, KWASRRA, student slots, and edge-case redirects.
+  3. **Voice-First Frontend Gestures & Step-by-Step UX (`frontend/src/hooks/useMicRecorder.ts`, `HeroOrb.tsx`, `VoiceStage.tsx`, `FollowUpCard.tsx`, `ProgramCard.tsx`, `CitizenSessionContext.tsx`, `FindHelp.tsx`, `audioManifest.ts`, `api/client.ts`, `types/api.ts`):**
+     - Upgraded `useMicRecorder` with dual-mode **Tap-to-Talk** and **Long-Tap / Press-and-Hold** (`450ms` threshold), concurrency guard, cross-browser MIME probing, elapsed timer, `45s` auto-stop, **Cancel-without-send**, and `too_short` / `silent` rejection detection.
+     - Added barge-in **"Reply by Voice"** inside `VoiceStage` and `FollowUpCard`, step progress bar (`Step X of Y`), edge-case banners (`out_of_context`, `unclear_audio`, `scam_redirect` with 1-tap Scam Shield jump), **Auto Voice Reply** toggle, scrollable **Conversation History**, and cleared stale `heard` caption bug during `thinking`.
+     - Updated `ProgramCard` portal links to show verified hostnames (`kwassip.kwarastate.gov.ng`, `kwaracaresformsme.com`, etc.).
+- **How I Checked & Tested It:**
+  - `backend/.venv/bin/pytest -v`: **101 passed in 5.40s** (all **25/25 Golden Evals** + 5 new tests: 4-turn guided ordering, 1-turn complete + context-aware short replies, greeting/unclear/scam/7× out-of-context edge cases, `audio/webm;codecs=opus` stripping, and persistent TTS disk cache across restarts).
+  - `backend/.venv/bin/ruff check . && backend/.venv/bin/pyright`: verified clean after typing `notice_map: dict[str, InteractionNotice]` and wrapping E501 lines.
+  - `frontend`: `oxlint` (`0 errors`, 3 pre-existing warnings) and `tsc -b && vite build` (`built in 641ms`).
+  - Live YarnGPT generation (`scripts/generate_demo_audio.py --prompts`): generated **1/15** (`yoruba/prompts/ask_occupation_yo.mp3`, 61,056 bytes, valid MP3 via `file`), then hit **HTTP 402 Payment Required (YarnGPT credits exhausted)** on clip 2/15 (`ask_location_yo.mp3`). Remaining 14 clips left un-faked; once credits are topped up, re-running `backend/.venv/bin/python scripts/generate_demo_audio.py --prompts` populates all remaining clips automatically (and live requests auto-persist to `frontend/public/audio/cache/`).
+- **Bug Caught by TDD:**
+  - Initial `_CIVIC_DOMAIN_KEYWORDS` substring check matched `"yes"` inside `"yesterday"` during the out-of-context football test; switched to word-boundary regex (`\b...\b`).
+
+### Persistent Multi-Turn Voice Chat Fix & Mic Gesture Race Resolution (`Sat Dec 19`)
+- **Agent / Skill Used:** Antigravity (planning + execution turn; frontend-only fix preserving all `101/101` backend tests and `25/25` Golden Evals).
+- **Root Causes Fixed:**
+  1. `VoiceStage` previously mounted with `open={orbState !== 'idle'}`, closing immediately after Iranlowo finished speaking instead of staying open for the citizen's next reply.
+  2. `useMicRecorder.ts` computed `heldMs` after `await getUserMedia()` instead of capturing the release timestamp inside `pressEnd()`, causing quick taps on slower mic init to immediately stop as `'too_short'`. Browser `pointercancel` (fired by the mic permission dialog) also discarded audio instead of locking into hands-free tap mode.
+  3. Suspended `AudioContext` returned flat `128`s (`peak = 0`), causing false `'silent'` rejections.
+  4. `ensurePlaybackContext()` was not called during the initial tap/press gesture to unlock async TTS playback after `/api/voice/intake`.
+- **Files Changed:** `frontend/src/audio/analysers.ts`, `frontend/src/hooks/useMicRecorder.ts`, `frontend/src/components/VoiceStage.tsx`, `frontend/src/pages/FindHelp.tsx`.
+- **How Verified:** `oxlint` (`0 errors`, 3 pre-existing warnings), `tsc -b && vite build` (`917ms`), and `backend/.venv/bin/pytest -v` (`101 passed in 6.32s`).
+
+### Stage Demo Multi-Tab Loop Fix, Auto-Play & YarnGPT Audio Unlock (`Sat Dec 19`)
+- **Agent / Skill Used:** Antigravity (planning + execution turn; frontend-only fix preserving all `101/101` backend tests and `25/25` Golden Evals).
+- **Root Causes Fixed:**
+  1. **React 19 `<StrictMode>` + tab-switch killed Beats 4–8 (and Ibrahim/Sola tab transitions):** Switching from `FindHelp` to newly mounted `ScamShield` / `DocCheck` / `ReadinessPack` ran `useEffect` #1 (`clearDemoCommand` + `voice.play`), then StrictMode cleanup #1 killed audio playback, then `useEffect` #2 saw `command === null` and stopped. Fixed across all 4 pages with `window.setTimeout(..., 0)` + cleanup cancellation (also eliminating 2 `oxlint` `react(set-state-in-effect)` warnings).
+  2. **Suspended `AudioContext` silently muted YarnGPT MP3 playback:** `attachElementAnalyser` now attaches only when `ctx.state === 'running'`, and `ensurePlaybackContext()` runs inside `JudgeDrawer` and `StageDemoBar` click gestures.
+  3. **Cohesive Auto-Play & Step Numbering:** Added `autoPlay`, `autoAdvancing`, `setAutoPlay`, `notifyDemoBeatDone`, and command-scoped `sessionId` to `CitizenSessionContext`; added Pause/Auto toggle in `StageDemoBar`; aligned Mama Bilikis badges to `1/8 .. 8/8`; passed `journey.language` explicitly into `ScamShield` and `DocCheck`; sequenced `await gen.run(...)` before playing `09_pack_ready_yo.mp3` and suppressed duplicate auto-sync calls in `usePackGenerator`.
+- **Files Changed:** `frontend/src/audio/analysers.ts`, `frontend/src/design/stageJourneys.ts`, `frontend/src/context/CitizenSessionContext.tsx`, `frontend/src/components/{JudgeDrawer,StageDemoBar}.tsx`, `frontend/src/hooks/usePackGenerator.ts`, `frontend/src/pages/{FindHelp,ScamShield,DocCheck,ReadinessPack}.tsx`.
+- **How Verified:** `oxlint` (`0 errors`, 1 warning), `tsc -b && vite build` clean, `backend/.venv/bin/pytest -v` (`101 passed in 5.10s`), and verified all **14 Yorùbá YarnGPT MP3 files** (all 13/13 Mama Bilikis clips + `prompts/ask_occupation_yo.mp3`) are valid MPEG ADTS layer III 64 kbps 16 kHz mono audio.
+
+
+
 

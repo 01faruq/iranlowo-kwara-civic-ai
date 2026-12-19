@@ -2,6 +2,8 @@ import { getAudioContextCtor } from './spectrum'
 
 export interface ManagedAnalyser {
   analyser: AnalyserNode
+  /** True only when the underlying AudioContext is actively running. */
+  isRunning: () => boolean
   /** Disconnects nodes and (if owned) closes the AudioContext. */
   close: () => void
 }
@@ -29,6 +31,7 @@ export function createStreamAnalyser(stream: MediaStream): ManagedAnalyser | nul
     source.connect(analyser)
     return {
       analyser,
+      isRunning: () => ctx.state === 'running',
       close: () => {
         try {
           source.disconnect()
@@ -46,7 +49,7 @@ export function createStreamAnalyser(stream: MediaStream): ManagedAnalyser | nul
 let sharedPlaybackContext: AudioContext | null = null
 
 /** Create/resume inside a user gesture so playback analysis is allowed. */
-export function ensurePlaybackContext(): AudioContext | null {
+export async function ensurePlaybackContext(): Promise<AudioContext | null> {
   const Ctor = getAudioContextCtor()
   if (!Ctor) return null
   try {
@@ -54,7 +57,10 @@ export function ensurePlaybackContext(): AudioContext | null {
       sharedPlaybackContext = new Ctor()
     }
     if (sharedPlaybackContext.state === 'suspended') {
-      void sharedPlaybackContext.resume().catch(() => undefined)
+      await Promise.race([
+        sharedPlaybackContext.resume().catch(() => undefined),
+        new Promise<void>((resolve) => setTimeout(resolve, 80)),
+      ])
     }
     return sharedPlaybackContext
   } catch {
@@ -77,6 +83,7 @@ export function attachElementAnalyser(audio: HTMLAudioElement, url: string): Man
     analyser.connect(ctx.destination)
     return {
       analyser,
+      isRunning: () => ctx.state === 'running',
       close: () => {
         try {
           source.disconnect()
