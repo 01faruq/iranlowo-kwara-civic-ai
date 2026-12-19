@@ -47,6 +47,7 @@
     --on-brand: #ffffff;
     --accent: #6b4100;
     --focus: #047857;
+    --shadow-stage: 0 20px 64px -20px rgb(15 26 61 / 0.14), 0 0 0 1px rgb(227 217 198 / 0.7);
     color-scheme: light;
   }
 
@@ -62,6 +63,7 @@
     --on-brand: #052e22;
     --accent: #f2c46d;
     --focus: #6ee7b7;
+    --shadow-stage: 0 0 90px -24px rgb(0 0 0 / 0.72), 0 0 0 1px rgb(42 56 104 / 0.45);
     color-scheme: dark;
   }
 
@@ -121,8 +123,8 @@
   background-color: #fbf7f0;
   background-image:
     radial-gradient(60% 55% at 12% 8%, #fbf7f0 0%, rgb(251 247 240 / 0) 70%),
-    radial-gradient(55% 60% at 92% 92%, #efe7da 0%, rgb(239 231 218 / 0) 72%),
-    linear-gradient(135deg, #fbf7f0 0%, #efe7da 100%);
+    radial-gradient(55% 60% at 92% 92%, #efe6d8 0%, rgb(239 230 216 / 0) 72%),
+    linear-gradient(135deg, #fbf7f0 0%, #efe6d8 100%);
 }
 [data-theme="night"] .desktop-mesh {
   background-color: #070d1c;
@@ -130,6 +132,66 @@
     radial-gradient(55% 50% at 15% 10%, rgb(52 61 255 / 0.14) 0%, rgb(52 61 255 / 0) 70%),
     radial-gradient(55% 55% at 90% 95%, rgb(4 120 87 / 0.16) 0%, rgb(4 120 87 / 0) 72%),
     linear-gradient(135deg, #070d1c 0%, #0a1226 100%);
+}
+
+/* Soft radial ambient halo behind <VoiceOrb /> (emerald + warm gold in Daylight). */
+.orb-halo {
+  background: radial-gradient(
+    closest-side,
+    rgb(4 120 87 / 0.18) 0%,
+    rgb(223 159 40 / 0.15) 48%,
+    rgb(223 159 40 / 0.05) 70%,
+    rgb(0 0 0 / 0) 100%
+  );
+  filter: blur(16px);
+}
+[data-theme="night"] .orb-halo {
+  background: radial-gradient(
+    closest-side,
+    rgb(76 86 255 / 0.24) 0%,
+    rgb(4 120 87 / 0.18) 48%,
+    rgb(223 159 40 / 0.08) 70%,
+    rgb(0 0 0 / 0) 100%
+  );
+  filter: blur(16px);
+}
+
+.orb-halo-scam {
+  background: radial-gradient(
+    closest-side,
+    rgb(220 38 38 / 0.22) 0%,
+    rgb(153 27 27 / 0.08) 52%,
+    rgb(0 0 0 / 0) 100%
+  );
+  filter: blur(16px);
+}
+[data-theme="night"] .orb-halo-scam {
+  background: radial-gradient(
+    closest-side,
+    rgb(239 68 68 / 0.3) 0%,
+    rgb(185 28 28 / 0.14) 52%,
+    rgb(0 0 0 / 0) 100%
+  );
+  filter: blur(16px);
+}
+
+.orb-halo-verified {
+  background: radial-gradient(
+    closest-side,
+    rgb(4 120 87 / 0.24) 0%,
+    rgb(52 211 153 / 0.12) 52%,
+    rgb(0 0 0 / 0) 100%
+  );
+  filter: blur(16px);
+}
+[data-theme="night"] .orb-halo-verified {
+  background: radial-gradient(
+    closest-side,
+    rgb(52 211 153 / 0.3) 0%,
+    rgb(4 120 87 / 0.16) 52%,
+    rgb(0 0 0 / 0) 100%
+  );
+  filter: blur(16px);
 }
 
 /* Horizontal scrollers (chips) without visible scrollbar */

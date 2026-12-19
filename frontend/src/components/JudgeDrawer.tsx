@@ -61,7 +61,7 @@ export function JudgeDrawer({
             role="dialog"
             aria-modal="true"
             aria-labelledby="judge-drawer-title"
-            className="max-h-[88dvh] w-full max-w-[480px] overflow-y-auto rounded-t-4xl border border-line bg-canvas p-5 pb-8 text-ink shadow-glow"
+            className="max-h-[88dvh] w-full max-w-[480px] overflow-y-auto rounded-t-4xl border border-line bg-canvas/95 p-5 pb-8 text-ink shadow-glow backdrop-blur-xl"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}

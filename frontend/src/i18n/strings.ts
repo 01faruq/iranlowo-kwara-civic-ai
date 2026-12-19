@@ -63,5 +63,5 @@ export const SCAM_QUICK_SAMPLES = {
   fakeNgCares:
     'URGENT KWARA NG-CARES ₦50,000 TRADER CASH TODAY! Congratulations you are selected. Pay ₦2,500 form fee to Agent Opay 8000000000 and register at http://kwara-grant-pay.site — share to 15 WhatsApp groups to unlock alert before midnight!',
   officialKwassip:
-    'Check official Kwara State trader and youth support announcements free at https://kwassip.kwarastate.gov.ng and https://www.kwaracaresformsme.com. No form fee is charged.',
+    'Check official Kwara State trader and youth support announcements free at https://kwassip.kwarastate.gov.ng and https://www.kwaracaresformsme.com. Applications are 100% free.',
 }

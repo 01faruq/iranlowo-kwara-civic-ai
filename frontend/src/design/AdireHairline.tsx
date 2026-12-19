@@ -1,8 +1,8 @@
 import { useId } from 'react'
 
 /**
- * 3px Aso-oke inspired geometric accent: a woven strip of tiny diamonds in
- * Harmony Gold over a fine indigo base line. Decorative only.
+ * 2px Aso-oke inspired geometric accent: a crisp woven strip of tiny diamonds
+ * in Harmony Gold and Emerald. Decorative only.
  */
 export function AdireHairline({ className }: { className?: string }) {
   const id = useId()
@@ -12,16 +12,16 @@ export function AdireHairline({ className }: { className?: string }) {
       focusable="false"
       className={className}
       width="100%"
-      height="3"
+      height="2"
       preserveAspectRatio="none"
     >
       <defs>
-        <pattern id={id} width="14" height="3" patternUnits="userSpaceOnUse">
-          <path d="M0 1.5 L3.5 0 L7 1.5 L3.5 3 Z" fill="#E8B04A" />
-          <path d="M7 1.5 L10.5 0 L14 1.5 L10.5 3 Z" fill="#047857" opacity="0.7" />
+        <pattern id={id} width="12" height="2" patternUnits="userSpaceOnUse">
+          <path d="M0 1 L3 0 L6 1 L3 2 Z" fill="#DF9F28" />
+          <path d="M6 1 L9 0 L12 1 L9 2 Z" fill="#047857" opacity="0.7" />
         </pattern>
       </defs>
-      <rect width="100%" height="3" fill={`url(#${id})`} opacity="0.55" />
+      <rect width="100%" height="2" fill={`url(#${id})`} opacity="0.55" />
     </svg>
   )
 }

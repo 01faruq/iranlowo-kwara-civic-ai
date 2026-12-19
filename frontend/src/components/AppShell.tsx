@@ -33,7 +33,7 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className="desktop-mesh min-h-dvh text-ink">
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-canvas lg:shadow-[0_0_90px_-24px_rgb(15_26_61/0.5)]">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-canvas lg:shadow-[var(--shadow-stage)]">
         <ShellHeader
           language={language}
           onLanguageChange={onLanguageChange}
@@ -57,7 +57,7 @@ export function AppShell({
           <div aria-hidden="true" className="h-[calc(5.5rem+env(safe-area-inset-bottom))]" />
         </main>
 
-        <TabBar activeTab={activeTab} onTabChange={onTabChange} />
+        <TabBar activeTab={activeTab} onTabChange={onTabChange} language={language} />
       </div>
     </div>
   )

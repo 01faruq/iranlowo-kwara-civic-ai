@@ -35,10 +35,10 @@ export function ShellHeader({
       <div className="px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
-            <BrandMark size={42} className="shrink-0 drop-shadow-sm" />
+            <BrandMark size={32} className="shrink-0 drop-shadow-sm" />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-[1.35rem] font-extrabold leading-none tracking-[-0.03em] text-ink">
+                <span className="text-[1.35rem] font-bold leading-none tracking-[-0.03em] text-ink">
                   Iranlowo
                 </span>
                 {health?.demo_safe_mode && (

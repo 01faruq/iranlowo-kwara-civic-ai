@@ -81,14 +81,45 @@ export function createOrbFallback2d(canvas: HTMLCanvasElement): OrbRenderer | nu
       ctx.arc(0, 0, coreR, 0, Math.PI * 2)
       ctx.fill()
 
-      // Specular highlight (top-left)
-      const spec = ctx.createRadialGradient(-coreR * 0.38, -coreR * 0.46, 0, -coreR * 0.38, -coreR * 0.46, coreR * 0.3)
-      spec.addColorStop(0, 'rgba(255,255,255,0.85)')
-      spec.addColorStop(1, 'rgba(255,255,255,0)')
-      ctx.fillStyle = spec
+      // Optical liquid-glass edge: thin curved top-left Fresnel rim arc
+      // plus a subtle warm Harmony Gold counter-glint bottom-right.
+      ctx.save()
       ctx.beginPath()
       ctx.arc(0, 0, coreR, 0, Math.PI * 2)
-      ctx.fill()
+      ctx.clip()
+
+      const arcR = coreR * 0.93
+      const tlGrad = ctx.createLinearGradient(
+        Math.cos(Math.PI * 1.08) * arcR,
+        Math.sin(Math.PI * 1.08) * arcR,
+        Math.cos(Math.PI * 1.44) * arcR,
+        Math.sin(Math.PI * 1.44) * arcR,
+      )
+      tlGrad.addColorStop(0, 'rgba(224,240,255,0)')
+      tlGrad.addColorStop(0.5, 'rgba(224,240,255,0.82)')
+      tlGrad.addColorStop(1, 'rgba(224,240,255,0)')
+      ctx.strokeStyle = tlGrad
+      ctx.lineWidth = Math.max(1.5, coreR * 0.032)
+      ctx.lineCap = 'round'
+      ctx.beginPath()
+      ctx.arc(0, 0, arcR, Math.PI * 1.08, Math.PI * 1.44)
+      ctx.stroke()
+
+      const brGrad = ctx.createLinearGradient(
+        Math.cos(Math.PI * 0.08) * arcR,
+        Math.sin(Math.PI * 0.08) * arcR,
+        Math.cos(Math.PI * 0.36) * arcR,
+        Math.sin(Math.PI * 0.36) * arcR,
+      )
+      brGrad.addColorStop(0, 'rgba(223,159,40,0)')
+      brGrad.addColorStop(0.5, 'rgba(223,159,40,0.45)')
+      brGrad.addColorStop(1, 'rgba(223,159,40,0)')
+      ctx.strokeStyle = brGrad
+      ctx.lineWidth = Math.max(1, coreR * 0.02)
+      ctx.beginPath()
+      ctx.arc(0, 0, arcR, Math.PI * 0.08, Math.PI * 0.36)
+      ctx.stroke()
+      ctx.restore()
 
       // Dot-matrix ring (mirrored spectrum, low freq at the bottom)
       const step = 0.042 * unit
@@ -105,7 +136,8 @@ export function createOrbFallback2d(canvas: HTMLCanvasElement): OrbRenderer | nu
           const x = Math.sin(phi) * rr
           const y = -Math.cos(phi) * rr
           const grad = row / maxRows
-          const alpha = Math.min(1, p.ringAlpha * (0.5 + 0.5 * (1 - grad)))
+          const lowBoost = s < 0.5 ? 1 + (0.5 - s) * 0.45 : 1
+          const alpha = Math.min(1, p.ringAlpha * (0.5 + 0.5 * (1 - grad)) * lowBoost)
           ctx.fillStyle =
             p.tintMix > 0.3
               ? rgb(p.tintR, p.tintG, p.tintB, alpha)

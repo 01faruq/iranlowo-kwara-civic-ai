@@ -42,7 +42,7 @@ export function Composer({ language, disabled, onSubmitText, onOpenDocCheck }: C
           whileTap={{ scale: 0.92 }}
           transition={spring.snappy}
           aria-label={copy.uploadShortcut}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sand text-ink-soft hover:text-ink"
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sand text-ink-soft hover:text-ink"
         >
           <Camera className="h-5 w-5" aria-hidden="true" />
         </m.button>

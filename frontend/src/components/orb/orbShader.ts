@@ -32,7 +32,7 @@ void main() {
   float below = clamp(0.5 - uv.y * 0.55, 0.0, 1.0);
   vec3 glowCol = mix(mix(INDIGO, EMERALD, below), uTint, uTintMix);
   float fadeOut = 1.0 - smoothstep(0.78, 1.08, r);
-  light += glowCol * uGlow * (0.20 + 0.26 * uLevel) * exp(-outside * 2.6) * fadeOut * (1.0 - coreMask);
+  light += glowCol * uGlow * (0.24 + 0.28 * uLevel) * exp(-outside * 2.6) * fadeOut * (1.0 - coreMask);
 
   // Dot-matrix equalizer ring: low frequencies at the bottom, mirrored L/R
   float ringR = uRingRadius;
@@ -73,8 +73,8 @@ void main() {
   dotCol = mix(dotCol, GOLD, smoothstep(0.7, 1.0, grad));
   dotCol = mix(dotCol, uTint, uTintMix * 0.85);
 
-  // Additive bloom is strongest along the lower arc (s -> 1 at the bottom)
-  float lowArc = smoothstep(0.25, 1.0, s);
+  // Additive bloom is strongest along the lower arc (s -> 0 at the bottom, since gl_FragCoord.y points up)
+  float lowArc = smoothstep(0.75, 0.0, s);
   float bright = (0.75 + 0.5 * bin) * (1.0 + sweepBoost * 2.0) * (1.0 + 0.7 * lowArc);
   float ringFade = 1.0 - uClosed * 0.75;
   float inBand = step(-2.0, rowI) * (1.0 - step(8.0, rowI));
@@ -84,7 +84,7 @@ void main() {
   // Broad bloom hugging the ring, weighted to the lower arc
   float bloomBand = exp(-abs(r - ringR - 0.02) * 16.0);
   light += mix(vec3(0.10, 0.90, 0.60), uTint, uTintMix * 0.85)
-    * bloomBand * (0.05 + 0.20 * lowArc) * (0.5 + uLevel) * uRingAlpha * ringFade * (1.0 - coreMask);
+    * bloomBand * (0.06 + 0.28 * lowArc) * (0.5 + uLevel) * uRingAlpha * ringFade * (1.0 - coreMask);
 
   // Verdict closed ring + acoustic pulse rings
   float line = 1.0 - smoothstep(0.003, 0.003 + aa * 1.5, abs(r - ringR));

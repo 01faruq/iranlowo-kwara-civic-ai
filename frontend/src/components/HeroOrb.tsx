@@ -30,15 +30,10 @@ export function HeroOrb({ language, state, disabled, onTap }: HeroOrbProps) {
       <p className="mt-2 max-w-sm text-base font-medium text-ink-soft">{hero.subtitle}</p>
 
       <div className="relative mt-1 flex items-center justify-center" style={{ width: ORB_SIZE, height: ORB_SIZE }}>
-        {/* Atmospheric halo: indigo above, emerald/gold pooling below */}
+        {/* Soft radial ambient halo: emerald + warm gold on Daylight silk, indigo-rich in Night */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-10 rounded-full opacity-90"
-          style={{
-            background:
-              'radial-gradient(closest-side, rgb(76 86 255 / 0.20) 0%, rgb(4 120 87 / 0.14) 48%, rgb(232 176 74 / 0.08) 68%, rgb(0 0 0 / 0) 100%)',
-            filter: 'blur(14px)',
-          }}
+          className="orb-halo pointer-events-none absolute -inset-10 rounded-full opacity-95"
         />
         <m.button
           type="button"
@@ -46,7 +41,7 @@ export function HeroOrb({ language, state, disabled, onTap }: HeroOrbProps) {
           disabled={disabled}
           whileTap={{ scale: 0.97 }}
           transition={spring.soft}
-          aria-label="Tap to speak your need"
+          aria-label={SHELL_COPY[language].tapToSpeak}
           className="relative rounded-full bg-transparent p-0 focus-visible:outline-offset-8 disabled:opacity-70"
           style={{ width: ORB_SIZE, height: ORB_SIZE }}
         >

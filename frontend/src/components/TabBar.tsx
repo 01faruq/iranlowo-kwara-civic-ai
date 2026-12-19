@@ -1,6 +1,8 @@
 import { Briefcase, FileCheck2, Mic, ShieldAlert } from 'lucide-react'
 import { m } from 'motion/react'
 import { spring } from '../design/motion'
+import { SHELL_COPY } from '../i18n/copy'
+import type { LanguageCode } from '../types/api'
 
 export type ActiveTab = 'find-help' | 'scam-shield' | 'doc-check' | 'my-pack'
 
@@ -34,12 +36,13 @@ const TABS: {
 interface TabBarProps {
   activeTab: ActiveTab
   onTabChange: (tab: ActiveTab) => void
+  language: LanguageCode
   /** Dark glass variant used while the Voice Stage is active. */
   onStage?: boolean
 }
 
 /** Floating pill tab bar, constrained to the phone-width stage on desktop. */
-export function TabBar({ activeTab, onTabChange, onStage = false }: TabBarProps) {
+export function TabBar({ activeTab, onTabChange, language, onStage = false }: TabBarProps) {
   return (
     <nav
       aria-label="Primary app navigation"
@@ -73,7 +76,9 @@ export function TabBar({ activeTab, onTabChange, onStage = false }: TabBarProps)
                 />
               )}
               <Icon className="relative h-6 w-6" aria-hidden="true" />
-              <span className="relative leading-tight">{tab.label}</span>
+              <span className="relative text-center leading-tight">
+                {SHELL_COPY[language].tabs[tab.id]}
+              </span>
             </button>
           )
         })}

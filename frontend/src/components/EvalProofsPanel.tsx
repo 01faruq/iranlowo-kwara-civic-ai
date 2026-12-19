@@ -74,7 +74,7 @@ export function EvalProofsPanel({ health, loading, onRefresh }: EvalProofsPanelP
 
       <div className="mt-4 space-y-2.5">
         {EVAL_BUCKETS.map((bucket) => (
-          <div key={bucket.name} className="rounded-2xl border border-line bg-canvas p-3.5">
+          <div key={bucket.name} className="rounded-2xl border border-line bg-surface/85 p-3.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
