@@ -9,6 +9,9 @@ import type {
   ScamCheckResponse,
 } from '../types/api'
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
+const apiUrl = (path: string) => `${API_BASE}${path}`
+
 async function parseJsonOrThrow<T>(response: Response): Promise<T> {
   if (!response.ok) {
     let detail = `Request failed with status ${response.status}`
@@ -34,12 +37,12 @@ async function parseJsonOrThrow<T>(response: Response): Promise<T> {
 }
 
 export async function fetchHealth(): Promise<HealthResponse> {
-  const response = await fetch('/api/health')
+  const response = await fetch(apiUrl('/api/health'))
   return parseJsonOrThrow<HealthResponse>(response)
 }
 
 export async function fetchPrograms(): Promise<ProgramRegistry> {
-  const response = await fetch('/api/programs')
+  const response = await fetch(apiUrl('/api/programs'))
   return parseJsonOrThrow<ProgramRegistry>(response)
 }
 
@@ -66,14 +69,14 @@ export async function submitVoiceIntake(params: {
           : 'webm'
     form.append('audio', params.audioBlob, `voice_intake.${ext}`)
 
-    const response = await fetch('/api/voice/intake', {
+    const response = await fetch(apiUrl('/api/voice/intake'), {
       method: 'POST',
       body: form,
     })
     return parseJsonOrThrow<IntakeResponse>(response)
   }
 
-  const response = await fetch('/api/voice/intake', {
+  const response = await fetch(apiUrl('/api/voice/intake'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -98,14 +101,14 @@ export async function checkScam(params: {
     }
     form.append('flyer_image', params.flyerImage, params.flyerImage.name)
 
-    const response = await fetch('/api/scam/check', {
+    const response = await fetch(apiUrl('/api/scam/check'), {
       method: 'POST',
       body: form,
     })
     return parseJsonOrThrow<ScamCheckResponse>(response)
   }
 
-  const response = await fetch('/api/scam/check', {
+  const response = await fetch(apiUrl('/api/scam/check'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -128,7 +131,7 @@ export async function verifyDocuments(params: {
     form.append('files', file, file.name)
   }
 
-  const response = await fetch('/api/documents/verify', {
+  const response = await fetch(apiUrl('/api/documents/verify'), {
     method: 'POST',
     body: form,
   })
@@ -138,7 +141,7 @@ export async function verifyDocuments(params: {
 export async function generateReadinessPack(
   payload: PackGenerateRequest,
 ): Promise<PackGenerateResponse> {
-  const response = await fetch('/api/pack/generate', {
+  const response = await fetch(apiUrl('/api/pack/generate'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -155,7 +158,7 @@ export async function requestSpeechAudio(params: {
   language: LanguageCode
   signal?: AbortSignal
 }): Promise<TTSSpeakResult> {
-  const response = await fetch('/api/tts/speak', {
+  const response = await fetch(apiUrl('/api/tts/speak'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

@@ -15,9 +15,18 @@ from app.services.eval_reporter import read_eval_last_pass_rate
 
 app = FastAPI(title="Iranlowo — Kwara Civic AI Assistant", version="0.1.0")
 
+_settings = get_settings()
+_extra_origins = [
+    origin.strip().rstrip("/")
+    for origin in _settings.cors_extra_origins.split(",")
+    if origin.strip()
+]
+_all_origins = list(dict.fromkeys([*_settings.cors_origins, *_extra_origins]))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=get_settings().cors_origins,
+    allow_origins=_all_origins,
+    allow_origin_regex=_settings.cors_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

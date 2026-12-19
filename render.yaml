@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: iranlowo-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: YARNGPT_API_KEY
+        sync: false
+      - key: YARNGPT_VOICE_ID
+        value: adaora
+      - key: DEMO_SAFE_MODE
+        value: "false"
+      - key: APP_ENV
+        value: production
+      - key: CORS_EXTRA_ORIGINS
+        value: ""
