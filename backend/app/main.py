@@ -9,6 +9,7 @@ from app.routers.pack import router as pack_router
 from app.routers.programs import get_program_registry
 from app.routers.programs import router as programs_router
 from app.routers.scam import router as scam_router
+from app.routers.tts import router as tts_router
 from app.schemas.programs import HealthResponse
 from app.services.eval_reporter import read_eval_last_pass_rate
 
@@ -28,6 +29,7 @@ app.include_router(scam_router)
 app.include_router(intake_router)
 app.include_router(documents_router)
 app.include_router(pack_router)
+app.include_router(tts_router)
 
 
 @app.get("/api/health", response_model=HealthResponse, tags=["health"])

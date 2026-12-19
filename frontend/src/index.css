@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+/*
+ * Iranlowo design tokens — "Harmony Glow".
+ * Semantic tokens flip between Daylight (default) and Night via [data-theme="night"].
+ * Safety/status colours are NOT themed: they are the safety contract (docs/04).
+ */
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* One family everywhere: Plus Jakarta Sans stacks Yorùbá dot-below + tone marks and ₦ cleanly. */
+  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sand: var(--sand);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+  --color-accent: var(--accent);
+
+  --color-gold: #e8b04a;
+  --color-adire: #1b2a5c;
+  --color-stage: #0b1328;
+  --color-emerald: #047857;
+
+  --radius-4xl: 2rem;
+  --shadow-float: 0 14px 34px -10px rgb(15 26 61 / 0.28), 0 2px 6px rgb(15 26 61 / 0.08);
+  --shadow-glow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 20px 60px -20px rgb(52 61 255 / 0.45);
+}
+
+@layer base {
+  :root,
+  [data-theme="day"] {
+    --canvas: #fbf7f0;
+    --surface: #ffffff;
+    --sand: #f3ecdf;
+    --ink: #0f1a3d;
+    --ink-soft: #3a4566;
+    --line: #e3d9c6;
+    --brand: #065f46;
+    --brand-hover: #054a38;
+    --on-brand: #ffffff;
+    --accent: #6b4100;
+    --focus: #047857;
+    color-scheme: light;
+  }
+
+  [data-theme="night"] {
+    --canvas: #0b1328;
+    --surface: #131e3d;
+    --sand: #1a274d;
+    --ink: #f6f1e6;
+    --ink-soft: #b9c2de;
+    --line: #2a3868;
+    --brand: #34d399;
+    --brand-hover: #6ee7b7;
+    --on-brand: #052e22;
+    --accent: #f2c46d;
+    --focus: #6ee7b7;
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    background-color: var(--canvas);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.5;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern", "liga", "mark", "mkmk";
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+  }
+
+  /* Headings: bold, tight tracking (-0.03em) for a crisp fintech/AI feel. */
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236b7392' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.75rem;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Desktop backdrop outside the 480px stage: ultra-subtle warm atmospheric mesh. */
+.desktop-mesh {
+  background-color: #fbf7f0;
+  background-image:
+    radial-gradient(60% 55% at 12% 8%, #fbf7f0 0%, rgb(251 247 240 / 0) 70%),
+    radial-gradient(55% 60% at 92% 92%, #efe7da 0%, rgb(239 231 218 / 0) 72%),
+    linear-gradient(135deg, #fbf7f0 0%, #efe7da 100%);
+}
+[data-theme="night"] .desktop-mesh {
+  background-color: #070d1c;
+  background-image:
+    radial-gradient(55% 50% at 15% 10%, rgb(52 61 255 / 0.14) 0%, rgb(52 61 255 / 0) 70%),
+    radial-gradient(55% 55% at 90% 95%, rgb(4 120 87 / 0.16) 0%, rgb(4 120 87 / 0) 72%),
+    linear-gradient(135deg, #070d1c 0%, #0a1226 100%);
+}
+
+/* Horizontal scrollers (chips) without visible scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Skeleton shimmer — replaces spinners for content placeholders */
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--sand) 25%, var(--surface) 50%, var(--sand) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* Respect OS "reduce motion" for every CSS animation/transition (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  /* Always print on white regardless of Night mode. */
+  :root,
+  [data-theme="night"] {
+    --canvas: #ffffff;
+    --surface: #ffffff;
+    --sand: #ffffff;
+    --ink: #000000;
+    --ink-soft: #333333;
+    --line: #cbd5e1;
+    --brand: #065f46;
+  }
+
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .print-card {
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

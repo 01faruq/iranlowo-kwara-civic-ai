@@ -6,14 +6,14 @@ Iranlowo must serve two audiences simultaneously:
 2. **Judges sitting 15 meters away in the Ilorin Innovation Hub Main Hall** (needs high-contrast status badges, instant visual proof of deterministic verification, and zero tiny gray text).
 
 ## 2. Visual Design Tokens
-- **Theme:** Clean High-Contrast Daylight (white canvas `#FFFFFF`, warm surface `#F8FAFC`, deep slate text `#0F172A` — avoids dark-mode washout on bright conference projectors).
+- **Theme (v2 "Harmony Glow", see §5):** Daylight default (warm cream canvas `#FBF7F0`, surface `#FFFFFF`, ink `#0F1A3D`) — still projector-safe. Full-bleed Deep Adire Indigo `#0B1328` **Voice Stage** appears only while listening/thinking/speaking. Optional **Night Mode** toggle in the header (students). Status colours below are NEVER themed.
 - **Brand Accent:** Kwara Civic Green `#047857` (trust, official grounding) + Warm Amber `#D97706` (conditional/missing prerequisite).
 - **Safety / Status Colors (WCAG AAA Contrast):**
   - `VERIFIED / ELIGIBLE`: Emerald `#065F46` on `#D1FAE5`
   - `SCAM / BLOCKED / CLOSED`: Crimson `#991B1B` on `#FEE2E2` (bold 2px border)
   - `CONDITIONAL / WARNING`: Amber `#92400E` on `#FEF3C7`
   - `UNVERIFIED / ABSTAINED`: Slate `#334155` on `#E2E8F0`
-- **Typography:** `Plus Jakarta Sans` or system sans-serif; minimum body `16px`, primary action labels `18px–20px` bold, status verdict banners `22px+` bold.
+- **Typography:** `Plus Jakarta Sans Variable` across both headings (`700`, `-0.03em` tracking) and UI. Verified to render Yorùbá `ẹ ọ ṣ` with stacked tone marks and `₦` with zero fallback glyphs (fontTools cmap audit + headless render of `Ẹ káàbọ̀ sí Ìrànlọ́wọ́ • Ọ̀ṣán • ₦0`). Rejected: Fraunces and Bricolage Grotesque (tone marks detach/misplace on `ọ̀`/`ọ́`; Bricolage lacks `ṣ`/`Ṣ`). Minimum body `16px`, primary action labels `18px–20px` bold, verdict banners `22px+` bold.
 - **Touch Targets:** Minimum `56px` height on all interactive buttons; primary Voice Microphone button = `96px × 96px` circular FAB.
 
 ## 3. Screen Inventory (4 Focused Views + Persistent Header)
@@ -84,3 +84,37 @@ Iranlowo must serve two audiences simultaneously:
 - Every interactive control has explicit `aria-label` and keyboard navigation.
 - Verdict banners use `role="alert"` and `aria-live="assertive"`.
 - Loading states always show *which stage* is running (`Checking URL rules...` → `Generating Yorùbá audio...`) so the user never thinks the app froze.
+## 5. Design System v2 — "Harmony Glow" (supersedes §2 look-and-feel; screen inventory in §3 unchanged)
+**Concept:** Kwara is the *State of Harmony*. Sound = concentric rings; cloth = refined Adire / Aso-oke geometric linework. No palace, mosque, or face illustrations.
+
+### Tokens (`frontend/src/index.css`, Tailwind v4 `@theme`)
+| Token | Day | Night |
+|---|---|---|
+| `canvas` | `#FBF7F0` | `#0B1328` |
+| `surface` / `sand` | `#FFFFFF` / `#F3ECDF` | `#131E3D` / `#1A274D` |
+| `ink` / `ink-soft` | `#0F1A3D` / `#3A4566` | `#F6F1E6` / `#B9C2DE` |
+| `brand` (on `on-brand`) | `#065F46` (white) | `#34D399` (`#052E22`) |
+| fixed | `adire #1B2A5C`, `gold #E8B04A`, `stage #0B1328`, `emerald #047857` | same |
+Shapes: pill/squircle (`rounded-full`, `rounded-4xl`), soft layered shadows (`shadow-float`, `shadow-glow`). Touch targets stay >= 56px (mic 96px+).
+
+### Motion (`frontend/src/design/motion.ts`)
+Springs `snappy` / `soft` / `bouncy`; durations 0.16 / 0.28 / 0.5s; transform + opacity only. `motion/react` via `<LazyMotion features={domMax}>` (async chunk) with `m.*` components and `<MotionConfig reducedMotion="user">`. Rule-trace rows tick in sequentially; tab/language pills use shared `layoutId`. CSS `prefers-reduced-motion` kills all CSS animation.
+
+### `<VoiceOrb state>` (raw WebGL1 fragment shader, no Three.js; Canvas 2D fallback)
+Obsidian/indigo liquid-glass core, domain-warped plasma (Emerald / Luminous Indigo / Harmony Gold), Fresnel `pow(1-N.z,3)`, curved Fresnel crescent rim highlight along the top-left edge, soft ambient halo + brighter additive lower dot-matrix bloom (no hard outer disc), 32-band spectrum texture.
+| State | Driver |
+|---|---|
+| `idle` | slow plasma, faint breathing ring |
+| `listening` | live mic `AnalyserNode` FFT (log-spaced 90 Hz–7 kHz) |
+| `thinking` | orbiting highlight sweep on ring, faster swirl |
+| `speaking` | playback `AnalyserNode` FFT; if unavailable (Web Speech) a multi-harmonic speech envelope + outward pulse rings |
+| `verdict_verified` / `verdict_scam` | ring closes, emerald / crimson tint takeover (used on Find Help & Scam Shield verdict banner) |
+Fallbacks: no WebGL, context lost, or `prefers-reduced-motion` => static Canvas 2D frame per state. Audio stays in RAM only (rule 4).
+
+### Layout & Cohesion (D2 + D4 + D5)
+- **Header (`ShellHeader`):** Inline SVG `BrandMark` (Adire-to-Emerald squircle, 3 concentric harmony arcs around Harmony Gold dot) + localized subtitle (`Kwara Aid Guide · Always Free` / `Kwara Help Guide · 100% Free` / `Olùrànlọ́wọ́ Kwara · Ọ̀fẹ́`), Night toggle, single subtle Judge/Demo icon (`JudgeDrawer` combining 25/25 Safety Proofs + Stage Demo monogram personas), and 3px `AdireHairline` inside the sticky frosted header (`z-30`).
+- **Framing:** Mobile-first column `max-w-[480px]` centered on desktop over a warm atmospheric mesh gradient (`#FBF7F0` → `#EFE7DA`; dark indigo mesh in Night mode); floating pill tab bar constrained to the same column with `pb-28` + safe-area spacer.
+- **All 4 Tabs Unified:** `FindHelp` (Camera shortcut → Doc Check + Send composer), `ScamShield` (`ScamBanner` wired to `verdict_scam` / `verdict_verified` orb + haptic nudge), `DocCheck` (`DocUploadZone` + `DocResult`), and `ReadinessPack` (`PackOutput` + `PackChecklist`) all use the Daylight/Night token system with print-safe white override.
+
+### Open items
+- Yorùbá and Pidgin UI strings in `design/greetings.ts` and `i18n/copy.ts` should get a native-speaker review before final pitch.

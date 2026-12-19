@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     session_db_path: Path = REPO_ROOT / "backend" / "ephemeral_sessions.sqlite3"
     gemini_model: str = "gemini-2.5-flash"
     gemini_timeout_seconds: float = 10.0
+    yarngpt_timeout_seconds: float = 12.0
+    static_audio_dir: Path = REPO_ROOT / "frontend" / "public" / "audio"
     cors_origins: list[str] = Field(
         default_factory=lambda: [
             "http://localhost:5173",

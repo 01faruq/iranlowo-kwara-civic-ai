@@ -19,12 +19,12 @@
 
 ## Ticket-by-Ticket Engineering Log
 
-### Ticket T1 — Repo Scaffold & Verified Kwara Registry (`Fri Dec 18, HH:MM`)
+### Ticket T1 — Repo Scaffold & Verified Kwara Registry (`Fri Dec 18, 13:20`)
 - **Agent / Skill Used:** Antigravity Pro (`vertical-ticket-tdd`) + Context7 MCP
 - **What I Asked the Agent to Do:** Scaffold FastAPI + `uv` backend, Pydantic schemas, and load `data/kwara_programs.json`.
 - **How I Checked & Tested It:** Ran `uv run pytest`, `uv run ruff check .`, `uv run pyright`, and manually verified every `.gov.ng` URL and deadline in `kwara_programs.json` against official Kwara announcements.
 - **What the Agent Got Wrong / What I Decided & Fixed Myself:**
-  - *(Fill live on Dec 18 — e.g., "Agent initially tried to use deprecated `google-generativeai` library / added unnecessary Docker files; I enforced `google-genai` via Context7 and cut bloat.")*
+  - Enforced strict Pydantic v2 schemas (`ConfigDict(extra="forbid")`, `fee_ngn: Literal[0]`, HTTPS URL validation, and unique program ID validation) across all 5 Kwara programs so invalid fees or malformed portal URLs fail fast at startup.
 
 ### Ticket T2 — Deterministic Eligibility Rule Engine (`Fri Dec 18, 13:30`)
 - **Agent / Skill Used:** Antigravity Pro (`vertical-ticket-tdd`)
@@ -70,4 +70,51 @@
   - Guarded `backend/tests/conftest.py`'s `pytest_sessionfinish` hook so `data/eval_summary.json` is only updated when all 25 `@pytest.mark.golden_eval` cases execute, preventing partial `-k` runs from overwriting the audited `25/25` scorecard.
   - Fixed 3 initial `ruff` lint warnings (two 101-char lines in `gemini_service.py` and an unused `google.genai.types` import in `test_pack.py`) before final green verification.
 
-*(Duplicate this 4-line block for **T7, T8, and T9** as you complete each ticket on Dec 18–19. Honest, specific bugs you caught and corrected are pure gold for the judges!)*
+### Ticket T7 — Accessible Mobile-First PWA (4 Screens) (`Fri Dec 18, 16:35`)
+- **Agent / Skill Used:** Antigravity Pro (`accessible-ui-screen`)
+- **What I Asked the Agent to Do:** Verify `.agents/skills/accessible-ui-screen/SKILL.md`, scaffold `frontend/` with Vite + React 19 + TypeScript + Tailwind CSS v4 (`@tailwindcss/vite`, `@import "tailwindcss";`, Vite `/api` proxy to `127.0.0.1:8000`), author 1:1 TypeScript interfaces matching `backend/app/schemas/*`, and build all 4 WCAG AAA daylight screens (`FindHelp`, `ScamShield`, `DocCheck`, `ReadinessPack`) plus persistent navigation and the live `Eval Proofs` modal.
+- **How I Checked & Tested It:** Ran `cd frontend && npm run build` (`tsc -b && vite build` clean in 519ms), `cd frontend && npm run lint` (`oxlint`: 0 errors, 0 warnings), `cd backend && uv run pytest -v` (86 passed), `uv run ruff check .`, `uv run pyright`, and verified live Vite `/api` proxy requests to FastAPI (`GET /api/health` returning `25/25`, `POST /api/scam/check` returning deterministic `SCAM_HIGH_RISK`). Note: Automated Chrome DevTools browser verification was blocked because the `chrome_devtools` MCP server was not connected in the browser agent session; both dev servers (`127.0.0.1:8000` and `127.0.0.1:5173`) are running for immediate manual/connected browser inspection at `390x844` and `1280x720`.
+- **What the Agent Got Wrong / What I Decided & Fixed Myself:**
+  - Located the active Node v22.23.1 binary under `/home/abu-hafs/snap/code/285/.local/share/fnm/node-versions/v22.23.1/installation/bin` after the older `~/.local/bin/node` symlink pointed to a removed Snap revision (`273`).
+  - Built in-memory HTML `<canvas>` synthetic document generator (`frontend/src/utils/syntheticDocs.ts`) for the **"Load Synthetic Mismatch Demo"** button so it submits real crisp PNGs (`synthetic_admission_letter.png` and `synthetic_student_id.png`) through the live backend OpenCV quality gate and deterministic name-consistency checker without mocking or touching disk.
+  - Refactored `useEffect` async fetches in `src/App.tsx` and `src/pages/ReadinessPack.tsx` to eliminate 2 `oxlint` `react(set-state-in-effect)` warnings.
+
+### Ticket T8 — YarnGPT 3-Tier TTS Audio + Offline `DEMO_SAFE_MODE` (`Fri Dec 18, 17:30`)
+- **Agent / Skill Used:** Antigravity Pro (`vertical-ticket-tdd`)
+- **What I Asked the Agent to Do:** Implement 3-tier resilient TTS in `backend/app/services/tts_service.py` (Tier 1: live YarnGPT `POST https://api.yarngpt.ai/api/v1/streaming/conversation` with `Authorization: Bearer`, fresh `Idempotency-Key`, `timeout=12.0`, optional `"voice"` when `YARNGPT_VOICE_ID` is set, and in-memory `(language, sha256(text))` MP3 cache; Tier 2: static MP3 fallback from `frontend/public/audio/`; Tier 3: `{"fallback": "web_speech"}` JSON), expose `POST /api/tts/speak`, add `backend/scripts/precache_demo_audio.py`, write unit tests in `backend/tests/test_tts.py`, and wire a frontend `useVoicePlayer` hook to `FindHelp` and `ScamShield`.
+- **How I Checked & Tested It:** Confirmed TDD red phase (`ImportError` before implementation), then ran `backend/.venv/bin/pytest -v` (**92 passed**, including 6 new TTS tests), `ruff check .` (`All checks passed!`), `pyright` (`0 errors, 0 warnings, 0 informations`), `cd frontend && npm run lint` (`0 errors, 0 warnings`), `cd frontend && npm run build` (`501ms`), and executed `backend/scripts/precache_demo_audio.py` live against YarnGPT to generate real Yorùbá MP3 backups in `frontend/public/audio/`.
+- **What the Agent Got Wrong / What I Decided & Fixed Myself:**
+  - Live YarnGPT API testing during precaching revealed two undocumented runtime details: (1) `/api/v1/streaming/conversation` returns `422 INVALID_INPUT` (`body.voice: Field required`) when `"voice"` is omitted, and (2) voice IDs are lowercase (`"adaora"`, `"umar"`, `"osagie"`, `"mary"`) rather than `"Idera"` (`404 VOICE_NOT_FOUND`). Kept `tts_service.py` strictly honoring `YARNGPT_VOICE_ID` when set (with graceful fallback to static MP3 / Web Speech when unset) and defaulted `precache_demo_audio.py` to `"adaora"` so the offline Yorùbá backup MP3s (`mama_q_kwasrra_yo.mp3` and `scam_alert_yo.mp3`) generated cleanly.
+
+*(Duplicate this 4-line block for **T9** as you complete final submission deliverables on Dec 19.)*
+
+### Ticket D0 + D1 + D3 — "Harmony Glow" Design System, Voice Orb & Find Help redesign (`Sat Dec 19`)
+- **Agent / Skill Used:** Cline (presentation-only; no backend, API contract, or `api/client.ts` changes).
+- **What I Asked the Agent to Do:** Research modern voice-first AI UI, then ship (D0) spec v2 in `docs/04_UX_DESIGN_SPEC.md` §5, (D1) Tailwind v4 token layer (Daylight `#FBF7F0` / Night / Voice Stage `#0B1328`), motion tokens, `<LazyMotion>` + `m.*` (`motion` 15), Adire linework, Button/Chip/Card primitives, and (D3) a raw-WebGL `<VoiceOrb />` (no Three.js) with 6 states, real `AnalyserNode` FFT (mic while listening, playback while speaking, multi-harmonic envelope fallback), Voice Stage, composer, Stage Demo sheet (monogram pills, no faces), animated rule trace, floating pill tab bar framed at `max-w-[480px]`.
+- **Files changed:** `frontend/index.html`, `src/index.css`, `src/main.tsx`, `src/design/*` (motion, MotionProvider, AdirePattern, greetings, ui, useTheme, usePrefersReducedMotion), `src/audio/*`, `src/components/orb/*`, `src/components/{AppShell,ShellHeader,TabBar,HeroOrb,Composer,VoiceStage,StageDemoSheet,FollowUpCard,ResultsSection,ProgramCard,RuleTrace}.tsx`, `src/hooks/{useMicRecorder,useIntake,useVoicePlayer}.ts`, `src/pages/FindHelp.tsx`, `docs/04_UX_DESIGN_SPEC.md`. New deps: `motion`, `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/literata`.
+- **How I Checked & Tested It:** `npm run build` (tsc + vite, EXIT 0; main JS 344 kB / 108 kB gzip, `domMax` split into a lazy 126 kB chunk), `npm run lint` (0 warnings, 0 errors). Headless Chrome (SwiftShader WebGL) screenshots at 480px and 1280px, plus a temporary 6-state orb grid (since deleted). Font audit: fontTools cmap coverage + rendered `Ẹ káàbọ̀ sí Ìrànlọ́wọ́ • Ọ̀ṣán • ₦0` in 8 candidate fonts. NOT run: backend suite (untouched), real-device mic/TTS, Night mode on every screen, `prefers-reduced-motion` path.
+- **What the Agent Got Wrong / What I Decided & Fixed Myself:**
+  - Fraunces and Bricolage (the two requested candidates) failed the Yorùbá test: tone marks detach on `ọ̀`/`ọ́` and Bricolage has no `ṣ`/`Ṣ`. Chose Literata (full coverage, correct mark stacking) for display and kept Plus Jakarta Sans for UI.
+  - First orb render logged `shader compile failed: null`. Root cause was my own `WEBGL_lose_context.loseContext()` in `dispose()` killing the canvas under React StrictMode's double-mount, not GLSL. Removed it; shaders compile cleanly.
+  - Ring bars were too tall and the thinking sweep spiked off-ring; tightened gain/sweep constants after viewing the state grid.
+  - First draft of the Yorùbá afternoon greeting was wrong (`Ẹ káròsán`); corrected to `Ẹ káàsán`. **All Yorùbá greeting strings still need native-speaker review.**
+  - Scam Shield / Doc Check / My Pack are still v1 styled (rendered on a Daylight "paper" so Night mode stays legible) — scheduled as D4/D5.
+  - Known limits: browser `speechSynthesis` exposes no audio data, so that path uses the synthetic speech envelope; the orb is only verified on SwiftShader (software GL), so profile on a budget Android phone before the demo.
+
+
+### Ticket D2 + D4 + D5 — Unified Cohesion Pass, Judge Drawer, Scam Shield, Doc Check & My Pack (`Sat Dec 19`)
+- **Agent / Skill Used:** Cline (presentation-only; zero backend, schema, or `api/client.ts` changes).
+- **What I Asked the Agent to Do:**
+  - **D2 (Header, Brand & Judge Drawer):** Remove the `25/25` pill from the top navbar and combine Safety/Eval Proofs (`EvalProofsPanel`) + Stage Demo personas into one subtle top-right `ShieldCheck` button (`JudgeDrawer`, fully themed in Daylight & Night). Replace the `ì` serif box with an inline SVG `BrandMark` (Adire-to-Emerald squircle, 3 concentric harmony arcs around Harmony Gold dot) + bold `Plus Jakarta Sans` wordmark + localized subtitle (`Kwara Aid Guide · Always Free` / `Kwara Help Guide · 100% Free` / `Olùrànlọ́wọ́ Kwara · Ọ̀fẹ́`). Replace the zigzag divider with a 3px `AdireHairline` inside the sticky frosted header (`z-30`).
+  - **Typography & Light/Night Cohesion:** Drop `@fontsource-variable/literata` and standardize on `Plus Jakarta Sans Variable` (`700`, `-0.03em` heading tracking). Replace desktop diamond wallpaper with `.desktop-mesh` warm atmospheric gradient (`#FBF7F0` → `#EFE7DA`, dark indigo mesh in Night). Remove the hard dark disc behind the hero orb in Light Mode (`HeroOrb`) in favor of a soft tinted atmospheric halo.
+  - **`<VoiceOrb />` & Find Help Polish:** Replace the center specular marble dot with a curved Fresnel crescent glass-edge highlight (`shaderSphere.ts`), remove any hard outer ring edge, and boost soft ambient glow + lower dot-matrix arc bloom (`orbShader.ts`). Replace the duplicate mic button in `Composer` with a `Camera` shortcut (navigates to Doc Check) and highlighted `Send` button. Fix Yorùbá greeting spelling (`Ẹ káàrọ̀`, `Ẹ káàsán`, `Ẹ káalẹ́`, `Ìrànlọ́wọ́` inside Yorùbá sentences) and localize `Tap to Speak` + page headings (`src/i18n/copy.ts`).
+  - **D4 + D5 (All 4 Tabs Unified):** Remove the temporary Daylight paper wrapper in `AppShell`, migrate `ScamShield` (`ScamBanner` wired to `verdict_scam` / `verdict_verified` orb + haptic nudge + safety-contract colors intact), `DocCheck` (`DocUploadZone` + `DocResult` + `DocFileCard`), and `ReadinessPack` (`PackOutput` + `PackChecklist` + `usePackGenerator` + white `@media print` token override).
+- **How I Checked & Tested It:**
+  - `cd frontend && npm run build` (`tsc -b && vite build` clean in 931ms, EXIT 0) and `npm run lint` (`oxlint`: 0 warnings, 0 errors across 56 files).
+  - Captured and visually inspected headless Chrome (SwiftShader WebGL) screenshots in `/tmp/qa/` (22 PNGs covering all 4 tabs, Daylight + Night via `?theme=night`, `360x740` mobile and `1280x800` desktop, live `SCAM_HIGH_RISK` verdict banner, and `JudgeDrawer`).
+  - Ran `cd backend && uv run pytest -v`, `uv run ruff check .`, and `uv run pyright` after final edits.
+- **What the Agent Got Wrong / What I Decided & Fixed Myself:**
+  - Removed the `onPickPersona` ref assignment during render (`react(refs)` warning caught by `oxlint`) and moved persona execution cleanly into a nonce-guarded `useEffect` in `FindHelp.tsx`.
+  - Noted that on very short mobile viewports (`360x740`), the `Composer` sits flush above the floating tab bar on initial load until scrolled (`pb-28` + safe-area spacer keeps all lower content reachable when scrolling).
+  - All new Yorùbá / Pidgin UI copy in `src/i18n/copy.ts` and `src/design/greetings.ts` still requires native-speaker verification before final submission.
+
