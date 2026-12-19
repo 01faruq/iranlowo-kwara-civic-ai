@@ -4,20 +4,38 @@
 > This log records every build ticket executed during 18–19 December 2026: which AI agent/tools were used, exact tasks delegated, automated verification performed, and concrete mistakes caught and fixed by the human engineer.
 
 ## Tools & Agents Disclosed
-- **Primary Coding Agent:** Antigravity Pro (with repo `AGENTS.md`, 3 custom `.agents/skills/*/SKILL.md` workflows, Context7 MCP, and native browser verification).
+- **Primary Coding Agent:** Antigravity Pro (core architecture, backend TDD tickets T1–T8, Guided Journey, Multi-Persona Stage Demo, voice-first hardening, Vercel full-stack deployment, and T9 final audit — directed via root `AGENTS.md`, 3 custom `.agents/skills/*/SKILL.md` workflows, and Context7 MCP).
+- **Presentation Redesign Agent:** Cline (D0–D5 "Harmony Glow" design system, raw-WebGL `<VoiceOrb />`, Scam Shield/Doc Check/My Pack visual unification).
 - **Runtime AI Services:** Google Gemini 2.5 Flash (`google-genai` SDK — structured extraction & multimodal vision), YarnGPT API (Yorùbá, Nigerian Pidgin & English TTS).
-- **Deterministic Guardrails:** Python 3.12 (`pytest`, `ruff`, `pyright`, OpenCV).
+- **Deterministic Guardrails:** Python 3.12 (`pytest`, `ruff`, `pyright`, OpenCV), TypeScript (`oxlint`, `tsc`, Vite).
 
-## Final Automated Eval Summary (Updated Before Submission)
+## Final Automated Eval & Verification Summary (Updated Before Submission)
 - **Total Golden Test Cases:** `25 / 25 PASSED`
-- **Deterministic Eligibility & Closed-Deadline Checks:** `8 / 8`
-- **Scam Shield & Prompt-Injection Defense:** `8 / 8`
-- **Document Quality & Zero-Persistence Checks:** `5 / 5`
-- **Multilingual & Offline Fallback Checks:** `4 / 4`
+  - **Deterministic Eligibility & Closed-Deadline Checks:** `8 / 8`
+  - **Scam Shield & Prompt-Injection Defense:** `8 / 8`
+  - **Document Quality & Zero-Persistence Checks:** `5 / 5`
+  - **Multilingual & Offline Fallback Checks:** `4 / 4`
+- **Full Backend Test Suite:** `101 / 101 PASSED`
+- **Static Analysis & Production Build:** `ruff check .` clean · `pyright` `0 errors, 0 warnings, 0 informations` · `oxlint` `0 errors` · `tsc -b && vite build` clean
+- **Live Production Deployment:** `https://iranlowo-kwara-civic-ai.vercel.app` (`/api/health` → `200 OK`, `programs_loaded: 5`, `eval_last_pass_rate: "25/25"`; `/api/programs` → `200 OK`; `/` → `200 OK`)
+- **Pre-Cached YarnGPT Audio Disclosure:** `22` verified MPEG ADTS layer III MP3s in `frontend/public/audio/` (13 Mama Bilikis Yorùbá clips + 2 legacy Yorùbá backups + 1 Yorùbá prompt clip + 4 Ibrahim English clips + 2 Sola Pidgin clips). Remaining clips hit YarnGPT `HTTP 402 Payment Required` (credits exhausted) and were intentionally left un-faked so the client falls back cleanly to browser `speechSynthesis` + live captions.
+
+## Top Agent Mistakes Caught & Corrected by the Human Engineer
+
+| # | Ticket | Issue Caught | How Verified & Fixed |
+| :- | :--- | :--- | :--- |
+| 1 | **T3** | Naive full-URL substring check risked accepting spoofed hosts (`kwarastate.gov.ng.evil.com`, `kwarastate.gov.ng@evil.com`, `?next=`). | Switched to `urllib.parse.urlparse` hostname and `username` inspection in `scam_shield.py`; separated benign NGO URLs from impersonation TLDs. |
+| 2 | **T4** | `google-genai` `3.6.1` `HttpOptions.timeout` expects integer milliseconds, not float seconds. | Inspected SDK directly and passed `timeout=int(self.timeout_seconds * 1000)` (`10000` ms); filtered synthetic metadata before SQLite persistence. |
+| 3 | **T6** | Demo fixture `readiness_pack_fallback` invented `"with 2 staff members"` not stated in Mama Bilikis's Yorùbá input (`LANG-03` risk). | Added pure-Python `build_grounded_fallback_summary` and `verify_summary_grounding` (including Yorùbá number words like `márùn-ún` → `5`). |
+| 4 | **D0–D3 / D2** | `WEBGL_lose_context.loseContext()` killed the WebGL canvas under React StrictMode double-mount; `lowArc` shader bloomed top instead of bottom arc. | Removed `loseContext()` in `dispose()`; flipped `smoothstep(0.25, 1.0, s)` to `smoothstep(0.75, 0.0, s)` in `orbShader.ts`. |
+| 5 | **D4** | Official KWASSIP sample text `"No form fee is charged."` triggered `ILLEGAL_FEE_DEMAND` false positive (`risk_score: 45`). | Caught in live headless Chrome QA; updated frontend sample copy to `"Applications are 100% free."` (`risk_score: 0`) and flagged backend negation rule as follow-up. |
+| 6 | **Voice Hardening** | `_CIVIC_DOMAIN_KEYWORDS` substring match hit `"yes"` inside `"yesterday"` during the out-of-context football test. | Switched `classify_intake_intent` to word-boundary regex (`\b...\b`) and added 7× consecutive off-topic regression test. |
+| 7 | **Stage Demo Fix** | React 19 `<StrictMode>` double-mount killed Beats 4–8 audio across tab switches; suspended `AudioContext` silently muted MP3 playback. | Deferred demo-command execution via `window.setTimeout(..., 0)` with cleanup across all 4 tabs; attached `AnalyserNode` only when `ctx.state === 'running'`. |
+| 8 | **Deployment** | Vercel serverless filesystem is read-only outside `/tmp`, breaking default local SQLite & disk-cache paths. | Added `VERCEL=1` `/tmp` defaults in `backend/app/config.py` and `*.vercel.app` CORS origin regex in `backend/app/main.py`. |
 
 ---
 
-## Ticket-by-Ticket Engineering Log
+## Phase 1 — Core Backend, Deterministic Engines, Evals & Accessible PWA (T1–T8)
 
 ### Ticket T1 — Repo Scaffold & Verified Kwara Registry (`Fri Dec 18, 13:20`)
 - **Agent / Skill Used:** Antigravity Pro (`vertical-ticket-tdd`) + Context7 MCP
@@ -86,7 +104,9 @@
 - **What the Agent Got Wrong / What I Decided & Fixed Myself:**
   - Live YarnGPT API testing during precaching revealed two undocumented runtime details: (1) `/api/v1/streaming/conversation` returns `422 INVALID_INPUT` (`body.voice: Field required`) when `"voice"` is omitted, and (2) voice IDs are lowercase (`"adaora"`, `"umar"`, `"osagie"`, `"mary"`) rather than `"Idera"` (`404 VOICE_NOT_FOUND`). Kept `tts_service.py` strictly honoring `YARNGPT_VOICE_ID` when set (with graceful fallback to static MP3 / Web Speech when unset) and defaulted `precache_demo_audio.py` to `"adaora"` so the offline Yorùbá backup MP3s (`mama_q_kwasrra_yo.mp3` and `scam_alert_yo.mp3`) generated cleanly.
 
-*(Duplicate this 4-line block for **T9** as you complete final submission deliverables on Dec 19.)*
+---
+
+## Phase 2 — "Harmony Glow" Voice-First UI, Guided Journey & Stage Demo Hardening (D0–D5)
 
 ### Ticket D0 + D1 + D3 — "Harmony Glow" Design System, Voice Orb & Find Help redesign (`Sat Dec 19`)
 - **Agent / Skill Used:** Cline (presentation-only; no backend, API contract, or `api/client.ts` changes).
@@ -229,6 +249,32 @@
   3. **Cohesive Auto-Play & Step Numbering:** Added `autoPlay`, `autoAdvancing`, `setAutoPlay`, `notifyDemoBeatDone`, and command-scoped `sessionId` to `CitizenSessionContext`; added Pause/Auto toggle in `StageDemoBar`; aligned Mama Bilikis badges to `1/8 .. 8/8`; passed `journey.language` explicitly into `ScamShield` and `DocCheck`; sequenced `await gen.run(...)` before playing `09_pack_ready_yo.mp3` and suppressed duplicate auto-sync calls in `usePackGenerator`.
 - **Files Changed:** `frontend/src/audio/analysers.ts`, `frontend/src/design/stageJourneys.ts`, `frontend/src/context/CitizenSessionContext.tsx`, `frontend/src/components/{JudgeDrawer,StageDemoBar}.tsx`, `frontend/src/hooks/usePackGenerator.ts`, `frontend/src/pages/{FindHelp,ScamShield,DocCheck,ReadinessPack}.tsx`.
 - **How Verified:** `oxlint` (`0 errors`, 1 warning), `tsc -b && vite build` clean, `backend/.venv/bin/pytest -v` (`101 passed in 5.10s`), and verified all **14 Yorùbá YarnGPT MP3 files** (all 13/13 Mama Bilikis clips + `prompts/ask_occupation_yo.mp3`) are valid MPEG ADTS layer III 64 kbps 16 kHz mono audio.
+
+---
+
+## Phase 3 — Production Deployment & Final Hackathon Submission Audit (T9)
+
+### Full-Stack Vercel Production Deployment & GitHub Release (`Sat Dec 19`, commit `6835940`)
+- **Agent / Skill Used:** Antigravity Pro (full-stack deployment via Vercel MCP + GitHub push).
+- **What I Asked the Agent to Do:** Deploy the Vite + React frontend and FastAPI backend as a single production HTTPS app on Vercel, push all code to GitHub (`01faruq/iranlowo-kwara-civic-ai`), configure environment variables, and verify live endpoints.
+- **Files Added / Modified:** `api/index.py`, `requirements.txt`, `vercel.json`, `frontend/vercel.json`, `Dockerfile.backend`, `render.yaml`, `.env.example`, `.gitignore` (`.vercel/`), `backend/app/config.py`, `backend/app/main.py`.
+- **How I Checked & Tested It:** Verified Vercel production deployment `dpl_7ZwoGU9nHpHrkWRbkPct1xbnFz9i` (`READY`, project `iranlowo-kwara-civic-ai` / `prj_iTcPrvo5ZufAwuP7YjwDmLzzaoiE`), configured all 6 production/preview env vars (`GEMINI_API_KEY`, `YARNGPT_API_KEY`, `YARNGPT_VOICE_ID=adaora`, `DEMO_SAFE_MODE=false`, `APP_ENV=production`, `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`), and verified live URLs via `web_fetch_vercel_url`:
+  - `https://iranlowo-kwara-civic-ai.vercel.app/api/health` → `200 OK` (`{"status":"ok","programs_loaded":5,"demo_safe_mode":false,"eval_last_pass_rate":"25/25"}`)
+  - `https://iranlowo-kwara-civic-ai.vercel.app/api/programs` → `200 OK` (all 5 verified Kwara programs)
+  - `https://iranlowo-kwara-civic-ai.vercel.app/` → `200 OK` (React SPA HTML)
+- **What the Agent Got Wrong / What I Decided & Fixed Myself:**
+  - Initial `create_git_project` failed with HTTP 400 until the Vercel GitHub App integration was installed; switched cleanly to `create_project` + `create_project_env` + `create_deployment` with `gitSource`.
+  - Configured `VERCEL=1` `/tmp` defaults in `backend/app/config.py` so ephemeral SQLite sessions and TTS disk cache never fail on Vercel's read-only serverless filesystem.
+  - Added `cors_origin_regex` for `*.vercel.app` plus `CORS_EXTRA_ORIGINS` in `backend/app/main.py` for preview deployments.
+
+### Ticket T9 — Final Submission Audit, README & Worklog Polish (`Sat Dec 19`)
+- **Agent / Skill Used:** Antigravity Pro (`worklog-and-audit`).
+- **What I Asked the Agent to Do:** Audit the entire repo against `AGENTS.md`, `docs/02_HACKATHON_APPLICATION.md`, `docs/10_PITCH_AND_DEMO_SCRIPT.md`, and the Kwara AI Summit 2.0 Hackathon rubric; rewrite the truncated root `README.md`; polish and organize `AGENT_WORKLOG.md`; replace stock Vite boilerplate in `frontend/README.md`; run the full verification suite; and push to `origin/main`.
+- **Files Changed:** `README.md`, `AGENT_WORKLOG.md`, `frontend/README.md`.
+- **How I Checked & Tested It:**
+  - Executed `worklog-and-audit` checks: `pytest tests/test_eval_suite.py -v` (`25/25`), full `pytest -v` (`101/101`), `ruff check .` (`All checks passed!`), `pyright` (`0 errors, 0 warnings, 0 informations`), `npm run lint` (`0 errors`), `npm run build` (`tsc -b && vite build`), and `git ls-files` secret/stray-image scan (zero `.env`, zero `.sqlite3`, zero uploaded user images outside template/fixture assets).
+- **Honest Environment Note:**
+  - Automated browser inspection of the personal portal link (`join.kwara.ai/hackathon/me/...`) could not run inside the `browser` subagent because `npx` was not on `PATH` for `chrome_devtools` MCP (`server name chrome_devtools failed to load`). Rubric alignment was therefore verified against the public Kwara AI Summit 2.0 Hackathon guidelines plus `docs/02_HACKATHON_APPLICATION.md` and `docs/10_PITCH_AND_DEMO_SCRIPT.md`.
 
 
 

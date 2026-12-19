@@ -1,32 +1,27 @@
-# React + TypeScript + Vite
+# Iranlowo Frontend (Mobile-First Civic PWA)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Accessible, daylight-first React 19 + TypeScript + Tailwind CSS v4 frontend for **Iranlowo: Multilingual Voice Civic Assistant & Scam Shield for Kwara**.
 
-Currently, two official plugins are available:
+For full project context, live demo walkthrough, backend architecture, verified Kwara programs, and eval scorecard, see the root [`README.md`](../README.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
+- **Framework:** React 19 + TypeScript + Vite
+- **Styling & Design System:** Tailwind CSS v4 (`@tailwindcss/vite`), "Harmony Glow" Daylight (`#FBF7F0`) & Night (`#0B1328`) tokens, `Plus Jakarta Sans Variable`
+- **Voice UI & Motion:** Custom raw-WebGL `<VoiceOrb />` driven by Web Audio `AnalyserNode` FFT (no Three.js), `motion` (`<LazyMotion>`)
+- **Linting:** `oxlint`
 
-## React Compiler
+## Local Commands
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev      # Starts Vite dev server on http://localhost:5173 (proxies /api to :8000)
+npm run lint     # Runs oxlint
+npm run build    # Runs TypeScript check (tsc -b) and production Vite build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Key Directories
+- `src/pages/` — 4 core screens (`FindHelp`, `ScamShield`, `DocCheck`, `ReadinessPack`)
+- `src/components/orb/` — Raw-WebGL `<VoiceOrb />` shaders, driver, and 2D fallback
+- `src/context/` — Non-PII cross-tab `CitizenSessionContext`
+- `src/design/` — Theme tokens, Adire linework, Stage Demo journeys, audio manifest
+- `public/audio/` — 22 pre-cached YarnGPT MP3 clips (Yorùbá, English, Nigerian Pidgin)
