@@ -41,6 +41,17 @@ export interface ScamCopy extends PageCopy {
   ruleLabels: Record<string, string>
 }
 
+export interface TransitionBannerCopy {
+  badge: string
+  title: string
+  body: string
+  playDemoCta: string
+  whatsappCta: string
+  collapsedLabel: string
+  dismissLabel: string
+  expandLabel: string
+}
+
 export interface ShellCopy {
   tagline: string
   tapToSpeak: string
@@ -51,6 +62,7 @@ export interface ShellCopy {
   scam: ScamCopy
   doc: PageCopy
   pack: PageCopy
+  transitionBanner: TransitionBannerCopy
 }
 
 export const SHELL_COPY: Record<LanguageCode, ShellCopy> = {
@@ -117,6 +129,16 @@ export const SHELL_COPY: Record<LanguageCode, ShellCopy> = {
       subtitle:
         'Ẹ sọ ìtàn yín ní èdè yín — a ó sọ ọ́ di àkópọ̀ Gẹ̀ẹ́sì tó péye àti àtòjọ ohun tí ẹ nílò.',
     },
+    transitionBanner: {
+      badge: 'Ipò Kejì · Kwara AI Summit 2.0',
+      title: 'Ìrànlọ́wọ́ ń lọ sórí WhatsApp',
+      body: 'A ń mú Ìrànlọ́wọ́ ohùn wá sórí WhatsApp fún gbogbo ará ìpínlẹ̀ Kwara. Ẹ dán àpẹẹrẹ yìí wò ní ìsàlẹ̀ — ₦0 ọ̀fẹ́ ni.',
+      playDemoCta: 'Bẹ̀rẹ̀ Àpẹẹrẹ Ohùn',
+      whatsappCta: 'Darapọ̀ mọ́ WhatsApp',
+      collapsedLabel: 'Ń lọ sórí WhatsApp · Àpẹẹrẹ',
+      dismissLabel: 'Di ìfitónilétí WhatsApp pa',
+      expandLabel: 'Ṣí ìfitónilétí WhatsApp',
+    },
   },
   pcm: {
     tagline: 'Kwara Help Guide · 100% Free',
@@ -180,6 +202,16 @@ export const SHELL_COPY: Record<LanguageCode, ShellCopy> = {
       title: 'My Application Pack',
       subtitle:
         'Tell your story your way — I go turn am to correct English summary and checklist.',
+    },
+    transitionBanner: {
+      badge: '2nd Place · Kwara AI Summit 2.0',
+      title: 'Iranlowo dey move go WhatsApp',
+      body: 'We dey roll out our WhatsApp Voice Bot for everybody for Kwara. Try di full interactive demo below — ₦0 free.',
+      playDemoCta: 'Play Guided Demo',
+      whatsappCta: 'Join WhatsApp Updates',
+      collapsedLabel: 'Dey move go WhatsApp · Interactive Demo',
+      dismissLabel: 'Collapse WhatsApp announcement',
+      expandLabel: 'Expand WhatsApp announcement',
     },
   },
   en: {
@@ -245,6 +277,16 @@ export const SHELL_COPY: Record<LanguageCode, ShellCopy> = {
       title: 'My Readiness Pack',
       subtitle:
         'Turn your spoken story into a formal English summary and a verified checklist.',
+    },
+    transitionBanner: {
+      badge: '2nd Place · Kwara AI Summit 2.0',
+      title: 'Iranlowo is moving to WhatsApp',
+      body: 'We are rolling out our native WhatsApp Voice Bot for Kwara citizens. Explore the interactive demo below — 100% free (₦0).',
+      playDemoCta: 'Play Guided Demo',
+      whatsappCta: 'Join WhatsApp Updates',
+      collapsedLabel: 'Moving to WhatsApp · Interactive Demo',
+      dismissLabel: 'Collapse WhatsApp announcement',
+      expandLabel: 'Expand WhatsApp announcement',
     },
   },
 }

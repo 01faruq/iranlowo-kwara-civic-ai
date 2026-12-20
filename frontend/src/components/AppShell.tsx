@@ -6,6 +6,7 @@ import { ShellHeader } from './ShellHeader'
 import { StageDemoBar } from './StageDemoBar'
 import { TabBar } from './TabBar'
 import type { ActiveTab } from './TabBar'
+import { WhatsAppTransitionBanner } from './WhatsAppTransitionBanner'
 
 export type { ActiveTab }
 
@@ -43,6 +44,7 @@ export function AppShell({
         />
 
         <main className="w-full flex-1 px-4 pb-28 pt-5">
+          <WhatsAppTransitionBanner language={language} />
           <AnimatePresence mode="wait" initial={false}>
             <m.div
               key={activeTab}
