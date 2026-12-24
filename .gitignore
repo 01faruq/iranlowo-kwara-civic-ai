@@ -39,3 +39,6 @@ Thumbs.db
 
 # Vercel
 .vercel/
+
+# Local Remotion launch video project & rendered MP4s
+video/

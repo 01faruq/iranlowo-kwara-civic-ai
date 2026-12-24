@@ -276,6 +276,21 @@
 - **Honest Environment Note:**
   - Automated browser inspection of the personal portal link (`join.kwara.ai/hackathon/me/...`) could not run inside the `browser` subagent because `npx` was not on `PATH` for `chrome_devtools` MCP (`server name chrome_devtools failed to load`). Rubric alignment was therefore verified against the public Kwara AI Summit 2.0 Hackathon guidelines plus `docs/02_HACKATHON_APPLICATION.md` and `docs/10_PITCH_AND_DEMO_SCRIPT.md`.
 
+---
+
+## Post-Hackathon Polish (`Dec 19–24`)
+
+### Outcome: 🥈 2nd Place Winner — Kwara AI Summit 2.0 AI Hackathon (Govern Track)
+- **Standalone 90s Launch Video (Remotion + FFmpeg, kept local via `.gitignore`):**
+  - Built inside `./video/` without touching `frontend/` or `backend/`. Renders both `1920×1080` 60fps (`video/out/iranlowo_demo_1080p.mp4`) and `1080×1920` 60fps vertical social cut (`video/out/iranlowo_demo_vertical.mp4`) with real `app_demo.webm` UI footage, pre-cached YarnGPT Yorùbá clips, Edge TTS (`en-NG-AbeoNeural`) narrator fallback after YarnGPT returned `HTTP 402`, synthesized Afro-ambient BGM/SFX, and a faithful React `MyPackPreview` overlay for Scene 4 Beat 2 (since `app_demo.webm` ended at `02:55` before opening `My Pack`).
+  - Hosted externally on Google Drive and linked from `README.md`.
+- **Live Demo Transition Banner (`commit cea71cd`):**
+  - Added localized (`yo` / `pcm` / `en`) `WhatsAppTransitionBanner.tsx` mounted in `AppShell.tsx` celebrating the 2nd-place win, announcing the move to a native WhatsApp Voice Bot (Phase 2), offering one-tap guided demo replay (`mamaBilikis`), and reading optional `VITE_WHATSAPP_URL`.
+- **Docs & Repo Cleanup (`Dec 24`):**
+  - Updated `README.md` with the 2nd-place win, Google Drive launch video link, Phase 2 WhatsApp roadmap callout, and removed the stray duplicate bottom section.
+  - Deduplicated `.env.example` (adding optional `VITE_WHATSAPP_URL`), added `video/` to `.gitignore`, and kept `DEMO_SAFE_MODE=true` recommended in Vercel production settings to guarantee `$0` API spend.
+
+
 
 
 

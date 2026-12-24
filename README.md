@@ -1,10 +1,12 @@
 # Iranlowo: Multilingual Voice Civic Assistant & Scam Shield for Kwara
 
-**Kwara AI Summit 2.0 AI Hackathon — Govern Track (18–19 December 2026, Ilorin Innovation Hub)**
+🥈 **2nd Place Winner — Kwara AI Summit 2.0 AI Hackathon (Govern Track, 18–19 December 2026, Ilorin Innovation Hub)**
 
-| Live Production App | Live Health Check | GitHub Repository | AI Agent Worklog | Verified Eval Score |
+| Live Interactive Demo | 90s Demo Video | Live Health Check | AI Agent Worklog | Verified Eval Score |
 | :--- | :--- | :--- | :--- | :--- |
-| [iranlowo-kwara-civic-ai.vercel.app](https://iranlowo-kwara-civic-ai.vercel.app) | [`/api/health`](https://iranlowo-kwara-civic-ai.vercel.app/api/health) | [01faruq/iranlowo-kwara-civic-ai](https://github.com/01faruq/iranlowo-kwara-civic-ai) | [`AGENT_WORKLOG.md`](./AGENT_WORKLOG.md) | `25/25` Golden Evals · `101/101` Pytest |
+| [iranlowo-kwara-civic-ai.vercel.app](https://iranlowo-kwara-civic-ai.vercel.app) | [Watch Launch Film](https://drive.google.com/file/d/1tfrZQ5FC_8BG68jl-W8rpkaPF4KbyDNn/view?usp=drive_link) | [`/api/health`](https://iranlowo-kwara-civic-ai.vercel.app/api/health) | [`AGENT_WORKLOG.md`](./AGENT_WORKLOG.md) | `25/25` Golden Evals · `101/101` Pytest |
+
+> **Phase 2 Update — Moving to WhatsApp:** Following our 2nd-place finish, Iranlowo is transitioning to a native **WhatsApp Voice Bot** for citizens across Kwara State. The live web link remains up in zero-cost interactive Demo-Safe Mode so judges, partners, and citizens can explore all 4 screens and pre-recorded Yorùbá/Pidgin/English voice journeys, or [watch the 90-second launch video](https://drive.google.com/file/d/1tfrZQ5FC_8BG68jl-W8rpkaPF4KbyDNn/view?usp=drive_link).
 
 ---
 
@@ -122,58 +124,6 @@ uv run pytest tests/test_eval_suite.py -v   # 25/25 Golden Evals
 uv run pytest -v                            # 101/101 full backend test suite
 uv run ruff check . && uv run pyright
 uv run uvicorn app.main:app --reload --port 8000
-```
-
-### 2. Frontend PWA
-
-```bash
-cd frontend
-npm install
-npm run lint    # oxlint
-npm run build   # tsc -b && vite build
-npm run dev     # http://localhost:5173 (proxies /api to http://127.0.0.1:8000)
-```
-
-### 3. Production Deployment (Vercel Full-Stack)
-Deployed from `main` as a single Vercel project (`vercel.json`):
-- **Frontend:** Static Vite production build served via Vercel CDN (including `frontend/public/audio/*.mp3`).
-- **Backend:** FastAPI ASGI entrypoint via [`api/index.py`](./api/index.py) + root [`requirements.txt`](./requirements.txt), with `VERCEL=1` routing ephemeral SQLite sessions and TTS cache to `/tmp`.
-- Alternative container deployment configs are also included ([`Dockerfile.backend`](./Dockerfile.backend), [`render.yaml`](./render.yaml), [`frontend/vercel.json`](./frontend/vercel.json)).
-
----
-
-## Repository Structure
-
-```text
-iranlowo-kwara-civic-ai/
-├── api/index.py                    # Vercel serverless FastAPI ASGI entrypoint
-├── backend/
-│   ├── app/
-│   │   ├── engines/                # Pure deterministic Python rules & OpenCV quality gate
-│   │   ├── routers/                # FastAPI REST endpoints (/api/*)
-│   │   ├── schemas/                # Strict Pydantic v2 contracts (extra="forbid")
-│   │   └── services/               # Gemini 2.5 Flash, YarnGPT TTS, SQLite store, eval reporter
-│   └── tests/                      # 101 pytest tests including 25 Golden Evals
-├── frontend/
-│   ├── public/audio/               # 22 verified pre-cached YarnGPT MP3 clips
-│   └── src/                        # React 19 + TS + Tailwind v4 PWA & raw-WebGL <VoiceOrb />
-├── data/
-│   ├── kwara_programs.json         # Human-verified Kwara State program registry
-│   ├── scam_rules.json             # Deterministic scam patterns & official allowlist
-│   ├── eval_summary.json           # Audited 25/25 Golden Eval scorecard
-│   └── demo_fixtures/              # 100% synthetic demo payloads
-├── docs/                           # PRD, UX Spec, Architecture, Eval Spec, Pitch & Demo Script
-├── scripts/generate_demo_audio.py  # Batch YarnGPT demo & prompt audio generator
-├── .agents/skills/                 # 3 custom agent workflow skills
-├── AGENTS.md                       # Non-negotiable engineering rules for AI agents
-├── AGENT_WORKLOG.md                # Full build log & human-caught agent mistakes
-└── LICENSE                         # MIT License
-```
-
-## License
-
-Released under the [MIT License](./LICENSE) — Copyright (c) 2026 Umar Sulyman.
-
 ```
 
 ### 2. Frontend PWA
